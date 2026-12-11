@@ -32,7 +32,10 @@ import com.sensorscroll.app.detection.HandDetector
 import com.sensorscroll.app.gesture.GestureConfig
 import com.sensorscroll.app.gesture.FingerPoseRecognizer
 import com.sensorscroll.app.gesture.GestureType
+import com.sensorscroll.app.gesture.HandSize
+import com.sensorscroll.app.gesture.HandSizeCalibrator
 import com.sensorscroll.app.gesture.PalmGestureRecognizer
+import com.sensorscroll.app.prefs.AppPrefs
 import com.sensorscroll.app.scroll.ScrollAccessibilityService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +55,15 @@ class GestureService : LifecycleService() {
     @Volatile private var recognizer: PalmGestureRecognizer? = null
     @Volatile private var pose: FingerPoseRecognizer? = null
     @Volatile private var cfg = GestureConfig()
+    private var baseCfg = GestureConfig()
+
+    // Kalibrasi ukuran tangan (awal tiap Mulai)
+    private val prefs by lazy { AppPrefs(applicationContext) }
+    @Volatile private var calibrating = false
+    private var calibrator: HandSizeCalibrator? = null
+    private var calibStartMs = 0L
+    private var calibLastStep = -1
+    @Volatile private var calibInfo = ""
     private var lastActionMs = 0L
     @Volatile private var detector: HandDetector? = null
     private var camera: CameraRunner? = null
@@ -147,6 +159,8 @@ class GestureService : LifecycleService() {
             cfg = config
             pose = FingerPoseRecognizer(config)
             recognizer = PalmGestureRecognizer(config)
+            baseCfg = config
+            beginCalibration()
 
             val cam = CameraRunner(
                 context = this,
@@ -178,13 +192,21 @@ class GestureService : LifecycleService() {
         results++
         val hand = result.landmarks().firstOrNull()
         if (hand != null) lastHandMs = SystemClock.uptimeMillis()
+        val valid = hand != null && hand.size >= 21
+        val xs = if (valid) FloatArray(21) { hand!![it].x() } else null
+        val ys = if (valid) FloatArray(21) { hand!![it].y() } else null
+
+        // Fase kalibrasi: hanya mengukur tangan, gestur belum aktif
+        if (calibrating) {
+            stepCalibration(xs, ys)
+            return
+        }
+
         var gesture: GestureType? = null
-        if (hand == null || hand.size < 21) {
+        if (xs == null || ys == null) {
             rec.onNoHand(result.timestampMs())
             pose?.onNoHand()
         } else {
-            val xs = FloatArray(21) { hand[it].x() }
-            val ys = FloatArray(21) { hand[it].y() }
             var sum = 0f
             var sumX = 0f
             for (i in PALM_INDICES) {
@@ -203,6 +225,94 @@ class GestureService : LifecycleService() {
             if (recognizer == null) return@execute
             checkThermal()
             if (gesture != null) onGesture(gesture)
+        }
+    }
+
+    /** Mulai kalibrasi ukuran tangan (thread utama). */
+    private fun beginCalibration() {
+        if (!prefs.autoCalibrate) {
+            // Kalibrasi dimatikan: pakai hasil terakhir bila ada
+            val saved = prefs.handSize
+            applyScale(if (saved > 0f) HandSize.factorFor(saved) else 1f, saved)
+            return
+        }
+        calibrator = HandSizeCalibrator()
+        calibStartMs = 0L
+        calibLastStep = -1
+        calibrating = true
+        publish("Kalibrasi: tunjukkan telapak terbuka ke kamera, di jarak yang biasa kamu pakai. Tahan sebentar.")
+    }
+
+    /** Satu langkah kalibrasi, dipanggil dari thread MediaPipe. */
+    private fun stepCalibration(xs: FloatArray?, ys: FloatArray?) {
+        val cal = calibrator ?: return
+        val now = SystemClock.uptimeMillis()
+        if (calibStartMs == 0L) calibStartMs = now
+
+        var size: Float? = null
+        if (xs != null && ys != null) {
+            val measured = HandSize.measure(xs, ys)
+            if (measured != null) size = cal.add(measured)
+        }
+        if (size != null) {
+            finishCalibration(size, false)
+            return
+        }
+        if (now - calibStartMs > CALIBRATION_TIMEOUT_MS) {
+            finishCalibration(cal.bestEffort(), true)
+            return
+        }
+        val step = cal.progress / 25
+        if (step != calibLastStep) {
+            calibLastStep = step
+            val percent = cal.progress
+            ContextCompat.getMainExecutor(this).execute {
+                if (calibrating) publish("Kalibrasi… $percent%. Tahan telapak terbuka.")
+            }
+        }
+    }
+
+    /** [size] = ukuran tangan hasil ukur; null jika tangan tidak cukup terlihat sampai waktu habis. */
+    private fun finishCalibration(size: Float?, timedOut: Boolean) {
+        calibrating = false
+        calibrator = null
+        val savedSize = prefs.handSize
+        val usedSize: Float
+        val message: String
+        if (size != null) {
+            prefs.saveCalibration(size)
+            usedSize = size
+            val f = HandSize.factorFor(size)
+            message = "Kalibrasi selesai ✓ Jarak HP: ${HandSize.label(f)}. " +
+                "Sekarang gestur aktif. Buka TikTok/Reels, lalu telapak atau telunjuk naik/turun."
+        } else if (savedSize > 0f) {
+            usedSize = savedSize
+            message = "Tangan kurang terlihat, memakai kalibrasi terakhir. Gestur aktif."
+        } else {
+            usedSize = 0f
+            message = "Kalibrasi dilewati (tangan kurang terlihat), memakai pengaturan standar. " +
+                "Gestur aktif. Ketuk Berhenti lalu Mulai untuk mengulang."
+        }
+        val factor = if (usedSize > 0f) HandSize.factorFor(usedSize) else 1f
+        applyScale(factor, usedSize)
+        ContextCompat.getMainExecutor(this).execute {
+            if (recognizer == null) return@execute
+            buzz()
+            publish(message)
+            refreshDiag()
+        }
+    }
+
+    /** Menerapkan faktor ukuran tangan ke ambang gerak kedua pengenal. */
+    private fun applyScale(factor: Float, handSize: Float) {
+        val scaled = baseCfg.scaled(factor)
+        cfg = scaled
+        recognizer?.config = scaled
+        pose?.config = scaled
+        calibInfo = if (handSize > 0f) {
+            "tangan: ${"%.2f".format(handSize)} • ambang ×${"%.2f".format(factor)}"
+        } else {
+            "ambang standar"
         }
     }
 
@@ -286,7 +396,8 @@ class GestureService : LifecycleService() {
             fpsMark = now
             fpsCount = results
         }
-        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail"
+        val calibText = if (calibrating) "kalibrasi: berjalan" else "kalibrasi: $calibInfo"
+        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$calibText"
         diag = text
         onChange?.invoke()
         try {
@@ -317,6 +428,9 @@ class GestureService : LifecycleService() {
     override fun onDestroy() {
         mainHandler.removeCallbacks(watchdog)
         unregisterReceiver(screenReceiver)
+        calibrating = false
+        calibrator = null
+        calibInfo = ""
         recognizer = null
         pose = null
         camera?.stop()
@@ -377,6 +491,7 @@ class GestureService : LifecycleService() {
         private const val WATCHDOG_MS = 1500L
         private const val GLOBAL_COOLDOWN_MS = 500L
         private const val CAMERA_STALL_MS = 4000L
+        private const val CALIBRATION_TIMEOUT_MS = 12000L
 
         /** Semua variabel di bawah hanya diakses dari thread utama. */
         var isRunning = false

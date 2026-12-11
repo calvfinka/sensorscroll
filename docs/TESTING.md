@@ -149,3 +149,17 @@ Notifikasi: `fps` kini diharapkan 25–30 (di ruangan terang). Jika masih ± 15,
 | 7 | 5 menit menonton tanpa gestur | Catat salah trigger |
 
 Penyetelan di `GestureModels.kt`: terlalu sensitif → `moveThreshold` 0.07→0.09, `poseFrames` 3→4; kurang sensitif → `moveThreshold` 0.07→0.05, `poseFrames` 3→2.
+
+## L. v0.4.0 — Kalibrasi ukuran tangan (Tahap 1)
+
+Ketuk Mulai di layar SensorScroll, lalu tunjukkan telapak terbuka ke kamera. Teks status: "Kalibrasi… 25/50/75%" lalu "Kalibrasi selesai ✓ Jarak HP: jauh/normal/dekat" (HP bergetar sekali). Notifikasi/diag memuat baris `kalibrasi: tangan: 0.xx • ambang ×y.yy`.
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Mulai, telapak terbuka ±30 cm dari kamera | Selesai ≤ 3 dtk, jarak "normal", ambang ×0.8–1.2 |
+| 2 | Mulai dengan HP di tripod/jauh (±60 cm) | Ukuran tangan kecil, ambang lebih kecil (× < 0.8), gestur tetap terbaca |
+| 3 | Mulai dengan HP sangat dekat (±15 cm) | Ukuran besar, ambang lebih besar, getaran kecil tidak memicu |
+| 4 | Mulai tanpa menunjukkan tangan | Setelah 12 dtk: "Kalibrasi dilewati" / "memakai kalibrasi terakhir", gestur aktif |
+| 5 | Tangan digerak maju-mundur saat kalibrasi | Tidak selesai sampai tangan stabil (atau habis waktu) |
+
+Lapor ke Claude: angka `tangan: 0.xx` pada jarak biasa kamu. Jika di jarak biasa selalu keluar ×0.7 atau ×1.4, acuan `HandSize.REFERENCE` (0.20) di `HandSizeCalibrator.kt` perlu diganti ke angka itu.

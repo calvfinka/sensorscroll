@@ -35,7 +35,16 @@ data class GestureConfig(
     val enablePalm: Boolean = true,
     /** Gestur telunjuk ke atas/bawah aktif. */
     val enableFinger: Boolean = true
-)
+) {
+    /**
+     * Ambang gerak dikalikan [factor] hasil kalibrasi ukuran tangan (HandSize.factorFor).
+     * Selalu dipanggil dari konfigurasi dasar, jangan dari hasil [scaled] sebelumnya.
+     */
+    fun scaled(factor: Float): GestureConfig = copy(
+        moveThreshold = moveThreshold * factor,
+        moveThresholdUp = moveThresholdUp * factor
+    )
+}
 
 /** Hasil pemrosesan satu frame oleh pengenal gestur. */
 data class RecognizerOutput(
