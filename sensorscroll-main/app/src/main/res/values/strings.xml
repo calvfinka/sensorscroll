@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">SensorScroll</string>
-    <string name="accessibility_label">SensorScroll – Swipe tangan</string>
-    <string name="accessibility_description">SensorScroll memakai izin ini hanya untuk melakukan swipe naik/turun di layar (misalnya pindah video di TikTok, Reels, Shorts, atau X) saat kamu memberi gestur tangan. SensorScroll tidak membaca isi layar, tidak mengetik, dan tidak mengirim data ke mana pun.</string>
-</resources>
