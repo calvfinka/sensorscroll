@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Pasang Java 17
         uses: actions/setup-java@v4
