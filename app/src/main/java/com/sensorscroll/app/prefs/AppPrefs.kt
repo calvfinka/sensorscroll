@@ -34,15 +34,35 @@ class AppPrefs(context: Context) {
 
     val hasCalibration: Boolean get() = handSize > 0f
 
+    /** Mode gestur: 0 = telunjuk + telapak, 1 = telunjuk saja, 2 = telapak saja. */
+    var gestureMode: Int
+        get() = sp.getInt(KEY_MODE, MODE_BOTH)
+        set(value) {
+            sp.edit().putInt(KEY_MODE, value).apply()
+        }
+
+    /** True setelah pengguna dikirim ke setelan Aksesibilitas dan layanan belum tersambung. */
+    var awaitingAccessibility: Boolean
+        get() = sp.getBoolean(KEY_AWAITING_A11Y, false)
+        set(value) {
+            sp.edit().putBoolean(KEY_AWAITING_A11Y, value).apply()
+        }
+
     fun saveCalibration(size: Float) {
         handSize = size
         calibratedAt = System.currentTimeMillis()
     }
 
-    private companion object {
-        const val FILE = "sensorscroll_prefs"
-        const val KEY_HAND_SIZE = "hand_size"
-        const val KEY_CALIBRATED_AT = "calibrated_at"
-        const val KEY_AUTO_CALIBRATE = "auto_calibrate"
+    companion object {
+        const val MODE_BOTH = 0
+        const val MODE_FINGER = 1
+        const val MODE_PALM = 2
+
+        private const val KEY_MODE = "gesture_mode"
+        private const val KEY_AWAITING_A11Y = "awaiting_a11y"
+        private const val FILE = "sensorscroll_prefs"
+        private const val KEY_HAND_SIZE = "hand_size"
+        private const val KEY_CALIBRATED_AT = "calibrated_at"
+        private const val KEY_AUTO_CALIBRATE = "auto_calibrate"
     }
 }

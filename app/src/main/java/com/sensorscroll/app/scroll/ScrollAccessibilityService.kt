@@ -3,6 +3,9 @@ package com.sensorscroll.app.scroll
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context
+import android.content.Intent
+import com.sensorscroll.app.MainActivity
+import com.sensorscroll.app.prefs.AppPrefs
 import android.graphics.Path
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
@@ -19,6 +22,26 @@ class ScrollAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        bringAppToFrontIfWaiting()
+    }
+
+    /**
+     * Pengguna baru saja menyalakan layanan dari setelan sistem: bawa SensorScroll
+     * kembali ke depan otomatis supaya tidak perlu mencari aplikasinya lagi.
+     */
+    private fun bringAppToFrontIfWaiting() {
+        val prefs = AppPrefs(this)
+        if (!prefs.awaitingAccessibility) return
+        prefs.awaitingAccessibility = false
+        try {
+            startActivity(
+                Intent(this, MainActivity::class.java).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                )
+            )
+        } catch (e: Exception) {
+            // Boleh gagal; pengguna tetap bisa membuka aplikasi manual.
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {

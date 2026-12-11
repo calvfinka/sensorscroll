@@ -161,3 +161,7 @@ Proyek ini tidak memakai Gradle wrapper; workflow memasang Gradle 8.9 sendiri.
 ## Lisensi
 
 Belum ditentukan. Putuskan sebelum rilis publik.
+
+
+## Memasang
+Lihat [docs/INSTALL.md](docs/INSTALL.md) (Play Protect, aksesibilitas, setelan terbatas, baterai).

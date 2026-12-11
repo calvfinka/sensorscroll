@@ -148,7 +148,10 @@ class GestureService : LifecycleService() {
                 session = newSession.copy(id = db.usageSessionDao().insert(newSession))
                 // Ambang gerak/keyakinan/frame/cooldown memakai nilai kode (D-016):
                 // nilai lama di database hasil seed v0.3.x terlalu ketat dan tidak dipakai lagi.
-                GestureConfig()
+                GestureConfig(
+                    enablePalm = prefs.gestureMode != AppPrefs.MODE_FINGER,
+                    enableFinger = prefs.gestureMode != AppPrefs.MODE_PALM
+                )
             }
 
             val det = HandDetector(applicationContext, config.minConfidence, ::onHandResult) {
