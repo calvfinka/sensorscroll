@@ -25,9 +25,9 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <TextView style="@style/Onb.Icon" android:text="👋" />
-                <TextView style="@style/Onb.Title" android:text="@string/onb_p1_title" />
-                <TextView style="@style/Onb.Body" android:text="@string/onb_p1_body" />
+                <TextView style="@style/OnbIcon" android:text="👋" />
+                <TextView style="@style/OnbTitle" android:text="@string/onb_p1_title" />
+                <TextView style="@style/OnbBody" android:text="@string/onb_p1_body" />
             </LinearLayout>
         </ScrollView>
 
@@ -45,9 +45,9 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <TextView style="@style/Onb.Icon" android:text="🖐️" />
-                <TextView style="@style/Onb.Title" android:text="@string/onb_p2_title" />
-                <TextView style="@style/Onb.Body" android:text="@string/onb_p2_body" />
+                <TextView style="@style/OnbIcon" android:text="🖐️" />
+                <TextView style="@style/OnbTitle" android:text="@string/onb_p2_title" />
+                <TextView style="@style/OnbBody" android:text="@string/onb_p2_body" />
             </LinearLayout>
         </ScrollView>
 
@@ -65,9 +65,9 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <TextView style="@style/Onb.Icon" android:text="🔐" />
-                <TextView style="@style/Onb.Title" android:text="@string/onb_p3_title" />
-                <TextView style="@style/Onb.Body" android:text="@string/onb_p3_body" />
+                <TextView style="@style/OnbIcon" android:text="🔐" />
+                <TextView style="@style/OnbTitle" android:text="@string/onb_p3_title" />
+                <TextView style="@style/OnbBody" android:text="@string/onb_p3_body" />
             </LinearLayout>
         </ScrollView>
 
@@ -85,9 +85,9 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <TextView style="@style/Onb.Icon" android:text="🛡️" />
-                <TextView style="@style/Onb.Title" android:text="@string/onb_p4_title" />
-                <TextView style="@style/Onb.Body" android:text="@string/onb_p4_body" />
+                <TextView style="@style/OnbIcon" android:text="🛡️" />
+                <TextView style="@style/OnbTitle" android:text="@string/onb_p4_title" />
+                <TextView style="@style/OnbBody" android:text="@string/onb_p4_body" />
             </LinearLayout>
         </ScrollView>
 
@@ -105,9 +105,9 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <TextView style="@style/Onb.Icon" android:text="💙" />
-                <TextView style="@style/Onb.Title" android:text="@string/onb_p5_title" />
-                <TextView style="@style/Onb.Body" android:text="@string/onb_p5_body" />
+                <TextView style="@style/OnbIcon" android:text="💙" />
+                <TextView style="@style/OnbTitle" android:text="@string/onb_p5_title" />
+                <TextView style="@style/OnbBody" android:text="@string/onb_p5_body" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

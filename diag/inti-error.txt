@@ -1,0 +1,28 @@
+49:build	Build APK debug	2026-12-11T19:25:17.2025947Z * What went wrong:
+50-build	Build APK debug	2026-12-11T19:25:17.2026559Z Execution failed for task ':app:processDebugResources'.
+51-build	Build APK debug	2026-12-11T19:25:17.2027635Z > A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+52-build	Build APK debug	2026-12-11T19:25:17.2028606Z    > Android resource linking failed
+53-build	Build APK debug	2026-12-11T19:25:17.2029307Z      ERROR: AAPT: error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+54-build	Build APK debug	2026-12-11T19:25:17.2030042Z      error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+55-build	Build APK debug	2026-12-11T19:25:17.2030801Z      error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+56-build	Build APK debug	2026-12-11T19:25:17.2031408Z      error: failed linking references.
+57-build	Build APK debug	2026-12-11T19:25:17.2031888Z      
+58-build	Build APK debug	2026-12-11T19:25:17.2032220Z          
+59-build	Build APK debug	2026-12-11T19:25:17.2032752Z 
+60-build	Build APK debug	2026-12-11T19:25:17.2032917Z * Try:
+61-build	Build APK debug	2026-12-11T19:25:17.2033431Z > Run with --info or --debug option to get more log output.
+62-build	Build APK debug	2026-12-11T19:25:17.2033969Z > Run with --scan to get full insights.
+63-build	Build APK debug	2026-12-11T19:25:17.2034528Z > Get more help at https://help.gradle.org.
+64-build	Build APK debug	2026-12-11T19:25:17.2034830Z 
+44:build	Build APK debug	2026-12-11T19:25:12.3011668Z > Task :app:processDebugResources FAILED
+53:build	Build APK debug	2026-12-11T19:25:17.2029307Z      ERROR: AAPT: error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+54:build	Build APK debug	2026-12-11T19:25:17.2030042Z      error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+55:build	Build APK debug	2026-12-11T19:25:17.2030801Z      error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+56:build	Build APK debug	2026-12-11T19:25:17.2031408Z      error: failed linking references.
+98:build	Build APK debug	2026-12-11T19:25:17.2074459Z Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+224:build	Build APK debug	2026-12-11T19:25:17.2858164Z Caused by: com.android.builder.internal.aapt.v2.Aapt2Exception: Android resource linking failed
+225:build	Build APK debug	2026-12-11T19:25:17.2858812Z ERROR: AAPT: error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+226:build	Build APK debug	2026-12-11T19:25:17.2859357Z error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+227:build	Build APK debug	2026-12-11T19:25:17.2859901Z error: resource style/Onb (aka com.sensorscroll.app:style/Onb) not found.
+228:build	Build APK debug	2026-12-11T19:25:17.2860345Z error: failed linking references.
+269:build	Build APK debug	2026-12-11T19:25:17.2888700Z BUILD FAILED in 21s

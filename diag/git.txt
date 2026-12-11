@@ -1,0 +1,6 @@
+8d543ba feat: fase v0.5.3 bagian 3 - accessibility service + update patch
+952357f feat: fase v0.5.2 bagian 3 - accessibility service + update patch
+5b0eba2 feat: fase v0.5.1 bagian 2 - accessibility service + update patch
+f6641a1 feat: fase 0.4.1 bagian 2 - accessibility service + app signed
+478c17d v0.5.0: onboarding 3 langkah
+?? diag/
