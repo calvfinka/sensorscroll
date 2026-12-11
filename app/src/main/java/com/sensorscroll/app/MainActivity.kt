@@ -47,6 +47,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Pertama kali dibuka: tampilkan onboarding dulu (sekali saja), lalu kembali ke sini
+        if (!prefs.onboardingDone) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
+
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
 
@@ -132,6 +140,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::b.isInitialized) return
         GestureService.appVisible = true
         GestureService.onChange = ::render
         render()
@@ -139,6 +148,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (!::b.isInitialized) return
         GestureService.appVisible = false
         GestureService.onChange = null
     }

@@ -31,6 +31,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Onboarding v0.5.3: muncul sekali saat pertama dibuka, dibuka dari MainActivity -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Kamera tetap membaca gestur saat aplikasi lain dibuka -->
         <service
             android:name=".service.GestureService"

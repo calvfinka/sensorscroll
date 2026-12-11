@@ -36,13 +36,17 @@ Catatan: nama izin foreground service untuk kamera dan aturannya perlu diverifik
 5. (Opsional) Tombol floating.
 6. Uji coba singkat, lalu selesai.
 
+## Onboarding (v0.5.3)
+
+Onboarding 5 halaman di dalam aplikasi (D-023) menjelaskan izin tetapi tidak memintanya; izin tetap diminta bertahap di layar utama. Teks Privasi & Ketentuan di halaman 4 sudah memuat pengungkapan Layanan Aksesibilitas.
+
 ## Catatan untuk Google Play (jika nanti dirilis di sana)
 
 Target saat ini adalah pemakaian pribadi di Galaxy A36 5G, jadi bagian ini ditunda sampai ada keputusan rilis publik.
 
 - Accessibility Service ditinjau ketat. Siapkan deklarasi penggunaan yang jelas bahwa fungsinya adalah membantu pengguna menggulir layar secara hands-free.
 - Siapkan video demo yang menunjukkan fitur dan penjelasan izin.
-- Kebijakan privasi harus bisa diakses publik (rencananya di `web/privacy.html`).
+- Kebijakan privasi harus bisa diakses publik (rencananya di `web/privacy.html`); isinya bisa disalin dari halaman 4 onboarding (`onb_p4_body` di `strings.xml`) dengan menambahkan kontak pengembang.
 - Untuk tahap awal, distribusi lewat APK di GitHub Releases tidak melewati peninjauan ini, tapi pengguna perlu mengizinkan pemasangan dari sumber luar.
 
 ## Hal yang sengaja TIDAK diminta

@@ -215,3 +215,20 @@ Penyetelan:
 - Home sulit terbaca: longgarkan `MCP_RATIO` (1,45 → 1,3), `PIP_RATIO` (1,12 → 1,05), atau `THUMB_OUT_RATIO` (0,5 → 0,35) di `OpenPalmHoldRecognizer.kt`. Terlalu mudah salah trigger: sebaliknya, atau naikkan `homeHoldMs` di `GestureModels.kt`.
 - Tengkurap terlalu sensitif/tidak terbaca: ubah `FACE_DOWN_Z` (−8,0) dan `FACE_UP_Z` (−5,0) di `FaceDownDetector.kt`.
 - Respons lambat saat layar mati atau baterai boros semalaman: ubah `SCREEN_OFF_BATCH_US` (2 detik) di `FaceDownDetector.kt`.
+
+---
+
+## O. Onboarding v0.5.3
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Pasang bersih / hapus data, buka app | Onboarding halaman 1 muncul, bukan layar utama |
+| 2 | Ketuk Lanjut sampai halaman 5 | 5 halaman berurutan; titik indikator ikut berubah; tombol Kembali muncul mulai halaman 2 |
+| 3 | Di halaman 4 | Tombol kanan berbunyi "Setuju & Lanjut"; teks bisa digulir sampai akhir |
+| 4 | Halaman 5: ketuk Salin nomor rekening, tempel di kolom teks | Tertempel `668401031226536`; tombol sebentar berubah "✓ Tersalin" |
+| 5 | Halaman 5: scan QRIS dari HP lain/e-wallet | Terbaca, nama merchant sesuai |
+| 6 | Halaman 5: ketuk Lewati | Layar utama terbuka; tutup lalu buka app lagi → langsung layar utama, onboarding tidak muncul lagi |
+| 7 | Tombol Kembali sistem di halaman 3 | Mundur ke halaman 2; di halaman 1 keluar dari app (onboarding muncul lagi saat dibuka berikutnya) |
+| 8 | Putar layar / kirim app ke latar lalu kembali di halaman 3 | Tetap di halaman 3 |
+| 9 | Pasang v0.5.3 menimpa v0.5.2 | Onboarding muncul sekali, izin aksesibilitas tetap aktif |
+| 10 | Ukuran font sistem Besar / HP kecil | Semua teks terbaca dan tombol tidak terpotong |

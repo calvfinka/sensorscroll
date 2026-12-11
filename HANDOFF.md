@@ -3,7 +3,7 @@
 Dokumen serah-terima agar sesi Claude baru bisa langsung melanjutkan tanpa mengulang dari nol.
 **Perbarui file ini di akhir setiap sesi.**
 
-Terakhir diperbarui: 12 Desember 2026 (v0.5.2)
+Terakhir diperbarui: 12 Desember 2026 (v0.5.3)
 
 ---
 
@@ -47,6 +47,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] v0.5.0 (12 Des 2026): Tahap 2 — layar pemasangan 3 langkah, auto-kembali ke app setelah aksesibilitas nyala, bantuan "Setelan terbatas" otomatis, pilihan mode gestur, tema gelap ringan, docs/INSTALL.md (D-020) — belum dikompilasi/diuji
 - [x] v0.5.1 (12 Des 2026): fitur Like — jempol 1 detik; TikTok/Reels = double tap tengah, YouTube Shorts = tap tombol Like kanan layar; getar 2x saat berhasil; tombol on/off di kartu Mulai (D-021, TESTING M) — belum dikompilasi/diuji
 - [x] v0.5.2 (12 Des 2026): telapak terbuka ditahan 1,5 dtk = Home (GLOBAL_ACTION_HOME, getar 2x, jeda 2 dtk); HP tengkurap 1 dtk = Jangan Ganggu via accelerometer (mati lagi saat dibalik; izin DND ditawarkan sekali); dua tombol on/off terpisah, default nyala (D-022, TESTING N) — belum dikompilasi/diuji
+- [x] v0.5.3 (12 Des 2026): onboarding 5 halaman sekali tampil (`OnboardingActivity`, flag `AppPrefs.onboardingDone`): Selamat Datang, Cara Pakai, Izin, Privasi & Ketentuan (draf umum, aman untuk Play, memuat pengungkapan aksesibilitas), Donasi (QRIS + rekening + Salin + Lewati) (D-023, TESTING O) — belum dikompilasi/diuji. Kebijakan privasi URL publik dan kontak pengembang masih perlu dibuat sebelum rilis Play.
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
 - [ ] Fase 2 bagian 3: tombol melayang on/off

@@ -76,6 +76,13 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_DND_ASKED, value).apply()
         }
 
+    /** True setelah onboarding v0.5.3 selesai atau dilewati. Onboarding hanya muncul sekali. */
+    var onboardingDone: Boolean
+        get() = sp.getBoolean(KEY_ONBOARDING_DONE, false)
+        set(value) {
+            sp.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
+        }
+
     fun saveCalibration(size: Float) {
         handSize = size
         calibratedAt = System.currentTimeMillis()
@@ -89,6 +96,7 @@ class AppPrefs(context: Context) {
         private const val KEY_LIKE_ENABLED = "like_enabled"
         private const val KEY_HOME_ENABLED = "home_enabled"
         private const val KEY_SILENT_ENABLED = "silent_enabled"
+        private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_DND_ASKED = "dnd_asked"
         private const val KEY_MODE = "gesture_mode"
         private const val KEY_AWAITING_A11Y = "awaiting_a11y"
