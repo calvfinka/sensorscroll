@@ -76,3 +76,25 @@ Nilai ini berasal dari data awal (seed) di `app/src/main/java/com/sensorscroll/a
 - Belum menggulir aplikasi lain (Fase 2).
 - Berhenti otomatis saat aplikasi ditinggalkan (belum ada layanan latar belakang).
 - Ambang belum dikalibrasi per pengguna; semua masih nilai awal.
+
+---
+
+## G. Fase 2 bagian 1 — Uji swipe (Accessibility Service)
+
+Hasil Fase 1 (11 Des 2026): gestur NAIK/TURUN terbaca dengan benar di Galaxy A36 5G.
+
+### Mengaktifkan aksesibilitas (APK dari luar Play Store)
+
+1. Pasang APK versi 0.2.0, buka SensorScroll sekali, lalu tutup.
+2. Pengaturan → Aplikasi → SensorScroll → titik tiga ⋮ (kanan atas) → **Izinkan setelan terbatas**. Menu ini baru muncul setelah langkah 3 dicoba sekali dan diblokir.
+3. Pengaturan → Aksesibilitas → **Aplikasi terinstal** → **SensorScroll – Swipe tangan** → nyalakan → Izinkan.
+4. Pengaturan → Aplikasi → SensorScroll → Baterai → **Tidak dibatasi**.
+
+### Skenario
+
+| # | Skenario | Yang diharapkan |
+|---|----------|-----------------|
+| 11 | Buka SensorScroll setelah aksesibilitas aktif | Tulisan "Aksesibilitas: aktif ✓" |
+| 12 | Ketuk "Uji swipe", buka TikTok dalam 5 detik | Pindah video berikutnya 2× lalu kembali 1× |
+| 13 | Ulangi di Instagram Reels, YouTube Shorts, X | Catat mana yang berhasil |
+| 14 | Swipe terasa terlalu pendek/panjang atau tidak pindah | Catat; nanti setel `swipe_distance_pct` / `swipe_duration_ms` |

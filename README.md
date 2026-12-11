@@ -64,8 +64,8 @@ Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `ap
 | Fase | Fokus | Estimasi | Status |
 |------|-------|----------|--------|
 | 0 | Perencanaan & struktur repo | 1 minggu | Selesai |
-| 1 | Prototipe gestur tangan (MediaPipe Hands), uji di layar sendiri | 2–3 minggu | Kode ditulis, menunggu build & uji di A36 |
-| 2 | Scroll di aplikasi lain (Accessibility Service, foreground service, tombol on/off) | 2–3 minggu | Belum |
+| 1 | Prototipe gestur tangan (MediaPipe Hands), uji di layar sendiri | 2–3 minggu | Selesai (lolos uji di A36) |
+| 2 | Scroll di aplikasi lain (Accessibility Service, foreground service, tombol on/off) | 2–3 minggu | Berjalan (bagian 1: uji swipe) |
 | 3 | Kedipan & gerakan kepala (Face Mesh), kalibrasi | 2–3 minggu | Belum |
 | 4 | Onboarding izin, hemat baterai, kebijakan privasi, beta via GitHub Releases | 2–4 minggu | Belum |
 

@@ -86,6 +86,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Tandai salah trigger" />
+
+        <!-- Fase 2 bagian 1: uji swipe lewat Accessibility Service -->
+        <TextView
+            android:id="@+id/accessText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="#B0B4BA"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/swipeTestButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Uji swipe" />
     </LinearLayout>
 
 </LinearLayout>

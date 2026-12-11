@@ -70,3 +70,9 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - **Temuan** (log GitHub Actions run #4, 11 Des 2026): `fatal: mismatched algorithms: client sha1; server sha256`. Repo `calvfinka/sensorscroll` memakai format objek SHA-256 (nomor commit 64 karakter), sedangkan `actions/checkout@v4` membuat repositori SHA-1 sehingga tidak cocok. Error "couldn't find remote ref" pada run #1–#3 adalah gejala yang sama.
 - **Keputusan:** langkah "Ambil kode" memakai perintah git manual (`git init --object-format=sha256`, `fetch --depth=1`, `checkout`) sebagai pengganti `actions/checkout`.
 - **Status:** ✅ Diterapkan (perlu verifikasi di build berikutnya)
+
+## D-013 — Fase 2 bagian 1: Accessibility Service hanya untuk swipe
+- **Keputusan:** `ScrollAccessibilityService` hanya memakai `dispatchGesture()` (swipe vertikal di tengah layar, jarak 60% tinggi layar, durasi 250 ms, sama dengan seed `target_apps`). `canRetrieveWindowContent=false`; event aksesibilitas diabaikan.
+- **Alasan:** cukup untuk pindah video di semua aplikasi tanpa API/login sosmed; izin seminimal mungkin demi privasi dan peluang lolos Play Store nanti.
+- **Urutan Fase 2:** (1) Accessibility + tombol "Uji swipe" tanpa kamera → (2) foreground service kamera → (3) tombol melayang. Tiap bagian di-build dan diuji dulu.
+- **Status:** ✅ Kode ditulis 11 Des 2026, belum dikompilasi

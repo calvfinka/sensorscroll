@@ -1,6 +1,7 @@
 package com.sensorscroll.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.BatteryManager
 import android.os.Build
@@ -9,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -27,6 +29,7 @@ import com.sensorscroll.app.gesture.GestureConfig
 import com.sensorscroll.app.gesture.GestureType
 import com.sensorscroll.app.gesture.PalmGestureRecognizer
 import com.sensorscroll.app.gesture.RecognizerOutput
+import com.sensorscroll.app.scroll.ScrollAccessibilityService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,7 +40,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Layar uji Fase 1: kamera depan membaca gerakan telapak tangan,
- * lalu menampilkan "NAIK" atau "TURUN" di layar. Belum menggulir aplikasi lain.
+ * lalu menampilkan "NAIK" atau "TURUN" di layar.
+ * Fase 2 bagian 1: tombol "Uji swipe" untuk mencoba Accessibility Service di aplikasi lain.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -89,10 +93,16 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Ditandai sebagai salah trigger", Toast.LENGTH_SHORT).show()
             updateStats()
         }
+        binding.swipeTestButton.setOnClickListener { onSwipeTestClicked() }
 
         setStatus("Siap. Ketuk Mulai, lalu gerakkan telapak tangan ke atas atau ke bawah.")
         updateButtons()
         updateStats()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateAccessibilityUi()
     }
 
     override fun onStop() {
@@ -223,6 +233,51 @@ class MainActivity : AppCompatActivity() {
 
         updateButtons()
         setStatus(message ?: "Berhenti.")
+    }
+
+    // ---------------------------------------------------------------------
+    // Fase 2 bagian 1: uji swipe (tanpa kamera)
+    // ---------------------------------------------------------------------
+
+    private fun onSwipeTestClicked() {
+        val service = ScrollAccessibilityService.instance
+        if (service == null) {
+            Toast.makeText(
+                this,
+                "Aktifkan \"SensorScroll – Swipe tangan\" di Aplikasi terinstal",
+                Toast.LENGTH_LONG
+            ).show()
+            openAccessibilitySettings()
+            return
+        }
+        service.runSwipeTest()
+        Toast.makeText(
+            this,
+            "Buka TikTok/Reels sekarang. Swipe mulai dalam 5 detik.",
+            Toast.LENGTH_LONG
+        ).show()
+        // Kembali ke layar utama supaya pengguna bisa membuka aplikasi video
+        moveTaskToBack(true)
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Buka Pengaturan → Aksesibilitas secara manual", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun updateAccessibilityUi() {
+        val connected = ScrollAccessibilityService.instance != null
+        val enabled = ScrollAccessibilityService.isEnabledInSettings(this)
+        binding.accessText.text = when {
+            connected -> "Aksesibilitas: aktif ✓"
+            enabled -> "Aksesibilitas: aktif di setelan tapi belum tersambung. Matikan lalu nyalakan lagi."
+            else -> "Aksesibilitas: belum aktif. Ketuk tombol di bawah untuk membuka setelan."
+        }
+        binding.swipeTestButton.text =
+            if (connected) "Uji swipe (mulai 5 detik lagi)" else "Aktifkan Aksesibilitas"
     }
 
     // ---------------------------------------------------------------------

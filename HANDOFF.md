@@ -32,8 +32,12 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] `.gitignore` Android disiapkan; semua file dikemas di `sensorscroll-repo.zip`
 - [ ] Domain dibeli
 - [x] Kode Fase 1 ditulis (11 Des 2026): kamera, deteksi tangan, pengenal gestur, Room, workflow build APK
-- [ ] Build pertama di GitHub Actions berhasil (hambatan 11 Des: repo berformat SHA-256 membuat `actions/checkout` gagal; workflow diganti checkout manual, lihat DECISIONS D-012)
-- [ ] Prototipe diuji di Galaxy A36 5G
+- [x] Build di GitHub Actions berhasil (setelah checkout manual SHA-256, D-012)
+- [x] Prototipe Fase 1 diuji di Galaxy A36 5G: gestur NAIK/TURUN terbaca benar
+- [x] Fase 2 disetujui pemilik; kode bagian 1 ditulis (Accessibility Service + tombol "Uji swipe", v0.2.0) — belum dikompilasi
+- [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
+- [ ] Fase 2 bagian 2: foreground service kamera (gestur → swipe saat aplikasi lain terbuka)
+- [ ] Fase 2 bagian 3: tombol melayang on/off
 
 **Kode Fase 1 sudah ditulis atas persetujuan pemilik (11 Des 2026), tetapi belum pernah dikompilasi atau dijalankan** (lingkungan Claude tidak punya jaringan dan Android SDK). Versi library dipilih dari pengetahuan Claude dan belum diverifikasi; besar kemungkinan ada error build pertama. Mintalah pemilik menempelkan log error dari GitHub Actions, lalu perbaiki satu per satu.
 
@@ -67,8 +71,8 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 | Fase | Fokus | Status |
 |------|-------|--------|
 | 0 | Perencanaan, struktur repo | Berjalan |
-| 1 | Gestur tangan → scroll, uji di layar sendiri | Belum |
-| 2 | Accessibility Service, foreground service, tombol floating on/off | Belum |
+| 1 | Gestur tangan → scroll, uji di layar sendiri | Selesai |
+| 2 | Accessibility Service, foreground service, tombol floating on/off | Berjalan (bagian 1) |
 | 3 | Kedipan/kepala (Face Mesh), kalibrasi | Belum |
 | 4 | Onboarding izin, hemat baterai, privacy policy, beta APK | Belum |
 
@@ -76,12 +80,10 @@ Rincian lengkap ada di `README.md`.
 
 ## 8. Langkah berikutnya (urut)
 
-1. Pastikan repo `sensorscroll` (private) berisi isi zip terbaru (di Codespace: `unzip` → `cp -r` → `git push`).
-2. Buka tab **Actions** → **Build APK**. Jika merah, salin ± 30 baris terakhir log error ke Claude untuk diperbaiki.
-3. Unduh artifact `sensorscroll-debug-apk`, ekstrak, pasang `app-debug.apk` di Galaxy A36 5G.
-4. Uji sesuai `docs/TESTING.md` dan isi tabel hasil (akurasi naik/turun, salah trigger, baterai, suhu).
-5. Setel ambang (`palm_move_threshold`, `min_stable_frames`, `cooldown_ms`) berdasarkan hasil uji.
-6. Setelah Fase 1 stabil → konfirmasi pemilik → mulai Fase 2 (Accessibility Service, foreground service, tombol melayang).
+1. Pemilik menimpa file di repo dengan isi zip terbaru, lalu `git push` → tunggu Build APK hijau. Jika merah, minta ± 30 baris terakhir log.
+2. Pasang APK 0.2.0, aktifkan aksesibilitas sesuai `docs/TESTING.md` bagian G (termasuk "Izinkan setelan terbatas").
+3. Uji skenario 11–14 di TikTok, Reels, Shorts, X.
+4. Jika swipe berhasil → konfirmasi pemilik → tulis Fase 2 bagian 2 (foreground service kamera + gestur memicu swipe).
 
 ## 9. Catatan gaya kerja untuk Claude
 
@@ -114,3 +116,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Membuat DATA_MODEL.md + schema.sql (Room/DataStore, lokal saja), .gitignore, keputusan D-009 & D-010, dan zip repo lengkap. Belum ada kode. |
 | 2026-12-11 | Pemilik menyetujui; kode Fase 1 ditulis (proyek Android Kotlin + CameraX + MediaPipe + Room + workflow build APK), docs/TESTING.md dibuat. Belum dikompilasi/diuji. |
 | 2026-12-11 | Log run #4 dianalisis: penyebab gagal = repo SHA-256 vs actions/checkout (SHA-1). Workflow diganti checkout manual (zip v3). Menunggu hasil build berikutnya. |
+| 2026-12-11 | Build hijau, Fase 1 lolos uji di A36. Fase 2 bagian 1 ditulis: ScrollAccessibilityService + tombol "Uji swipe" (v0.2.0), D-013, TESTING bagian G. Belum dikompilasi. |
