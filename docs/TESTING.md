@@ -133,3 +133,19 @@ Baca notifikasi (bagian I); kini ada `fps: N` (diharapkan ± 15–20; jika < 10,
 | 5 | 5 menit menonton tanpa gestur (bicara, menggaruk) | Hitung gestur salah; catat |
 
 Jika terlalu sensitif: naikkan `moveThreshold` (0.10 → 0.13) atau `minStableFrames` (2 → 3) di `GestureModels.kt`. Jika masih lambat: turunkan `moveThreshold` (→ 0.08).
+
+## K. v0.3.3 — Telunjuk & respons
+
+Notifikasi: `fps` kini diharapkan 25–30 (di ruangan terang). Jika masih ± 15, cahaya kurang atau HP membatasi kamera.
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Telunjuk lurus ke atas (jari lain menekuk), tahan ±0,3 dtk | Video berikutnya (1x, tidak berulang selama ditahan) |
+| 2 | Telunjuk lurus ke bawah | Video sebelumnya |
+| 3 | Turunkan tangan, ulangi | Memicu lagi |
+| 4 | Telapak terbuka diam menghadap kamera | Tidak memicu |
+| 5 | Ayun telapak naik/turun pelan dan cepat | Lebih mudah terbaca dari v0.3.2 |
+| 6 | Telunjuk menunjuk ke samping/kamera | Tidak memicu |
+| 7 | 5 menit menonton tanpa gestur | Catat salah trigger |
+
+Penyetelan di `GestureModels.kt`: terlalu sensitif → `moveThreshold` 0.07→0.09, `poseFrames` 3→4; kurang sensitif → `moveThreshold` 0.07→0.05, `poseFrames` 3→2.

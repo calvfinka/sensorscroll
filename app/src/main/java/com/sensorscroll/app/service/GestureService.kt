@@ -30,6 +30,7 @@ import com.sensorscroll.app.data.AppDatabase
 import com.sensorscroll.app.data.UsageSession
 import com.sensorscroll.app.detection.HandDetector
 import com.sensorscroll.app.gesture.GestureConfig
+import com.sensorscroll.app.gesture.FingerPoseRecognizer
 import com.sensorscroll.app.gesture.GestureType
 import com.sensorscroll.app.gesture.PalmGestureRecognizer
 import com.sensorscroll.app.scroll.ScrollAccessibilityService
@@ -49,6 +50,9 @@ class GestureService : LifecycleService() {
 
     private var started = false
     @Volatile private var recognizer: PalmGestureRecognizer? = null
+    @Volatile private var pose: FingerPoseRecognizer? = null
+    @Volatile private var cfg = GestureConfig()
+    private var lastActionMs = 0L
     @Volatile private var detector: HandDetector? = null
     private var camera: CameraRunner? = null
     private var session: UsageSession? = null
@@ -115,7 +119,7 @@ class GestureService : LifecycleService() {
         }
 
         isRunning = true
-        publish("Aktif. Buka TikTok/Reels, lalu ayunkan telapak tangan.")
+        publish("Aktif. Buka TikTok/Reels, lalu ayunkan telapak atau acungkan telunjuk.")
         lifecycleScope.launch { startDetection() }
         return START_NOT_STICKY
     }
@@ -140,6 +144,8 @@ class GestureService : LifecycleService() {
             }
             det.start()
             detector = det
+            cfg = config
+            pose = FingerPoseRecognizer(config)
             recognizer = PalmGestureRecognizer(config)
 
             val cam = CameraRunner(
@@ -172,18 +178,27 @@ class GestureService : LifecycleService() {
         results++
         val hand = result.landmarks().firstOrNull()
         if (hand != null) lastHandMs = SystemClock.uptimeMillis()
-        val out = if (hand == null || hand.size < 21) {
+        var gesture: GestureType? = null
+        if (hand == null || hand.size < 21) {
             rec.onNoHand(result.timestampMs())
+            pose?.onNoHand()
         } else {
+            val xs = FloatArray(21) { hand[it].x() }
+            val ys = FloatArray(21) { hand[it].y() }
             var sum = 0f
             var sumX = 0f
             for (i in PALM_INDICES) {
-                sum += hand[i].y()
-                sumX += hand[i].x()
+                sum += ys[i]
+                sumX += xs[i]
             }
-            rec.onHand(result.timestampMs(), sumX / PALM_INDICES.size, sum / PALM_INDICES.size)
+            val palm = rec.onHand(result.timestampMs(), sumX / PALM_INDICES.size, sum / PALM_INDICES.size)
+            if (cfg.enablePalm) gesture = palm.gesture
+            // Telunjuk ke atas/bawah didahulukan bila terbaca bersamaan
+            if (cfg.enableFinger) {
+                val g = pose?.onHand(result.timestampMs(), xs, ys)
+                if (g != null) gesture = g
+            }
         }
-        val gesture = out.gesture
         ContextCompat.getMainExecutor(this).execute {
             if (recognizer == null) return@execute
             checkThermal()
@@ -192,6 +207,10 @@ class GestureService : LifecycleService() {
     }
 
     private fun onGesture(gesture: GestureType) {
+        // Satu gerakan tidak boleh memicu dua swipe (ayun telapak + telunjuk bersamaan)
+        val nowMs = SystemClock.uptimeMillis()
+        if (nowMs - lastActionMs < GLOBAL_COOLDOWN_MS) return
+        lastActionMs = nowMs
         gestures++
         val next = gesture == GestureType.PALM_MOVE_UP
         val label = if (next) "⬆ NAIK" else "⬇ TURUN"
@@ -299,6 +318,7 @@ class GestureService : LifecycleService() {
         mainHandler.removeCallbacks(watchdog)
         unregisterReceiver(screenReceiver)
         recognizer = null
+        pose = null
         camera?.stop()
         camera?.shutdown()
         camera = null
@@ -355,6 +375,7 @@ class GestureService : LifecycleService() {
         private const val NOTIFICATION_ID = 1
         private val PALM_INDICES = intArrayOf(0, 5, 9, 13, 17)
         private const val WATCHDOG_MS = 1500L
+        private const val GLOBAL_COOLDOWN_MS = 500L
         private const val CAMERA_STALL_MS = 4000L
 
         /** Semua variabel di bawah hanya diakses dari thread utama. */

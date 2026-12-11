@@ -97,3 +97,10 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - Keputusan: ambang gerak 0,15 → 0,10; tahan 200 → 60 ms; jendela 900 → 600 ms; keyakinan 0,7 → 0,5; frame stabil 5 → 2; cooldown 1200 → 900 ms; 12 → 20 fps; tangan hilang ≤ 500 ms tidak mereset riwayat; posisi dihaluskan (EMA 0,6); gerakan harus dominan vertikal (|dy| ≥ 1,5 × |dx|, x diskalakan 0,75); rotasi frame diserahkan ke MediaPipe (ImageProcessingOptions); konfigurasi gestur kini dari kode, bukan database; notifikasi menampilkan fps.
 - Risiko: ambang lebih longgar bisa menambah salah trigger; cooldown dan syarat vertikal menahannya. fps 20 menambah baterai/panas. Belum dikompilasi/diuji.
 - Status: belum dikompilasi/diuji.
+
+## D-017 — v0.3.3: gestur satu jari + respons lebih cepat
+
+- Konteks: uji v0.3.2 di A36 (42 gestur, 42 swipe berhasil, fps 15–16): "sudah bagus" tetapi masih kurang responsif/sensitif; pemilik minta pengenalan satu jari (telunjuk) ke atas dan ke bawah.
+- Keputusan: (1) `FingerPoseRecognizer`: telunjuk lurus + minimal 2 dari 3 jari lain menekuk + arah pangkal→ujung dominan vertikal; stabil 3 frame; memicu sekali per pose (re-arm saat pose dilepas/arah berganti), cooldown 600 ms. Telunjuk ke atas = video berikutnya, ke bawah = sebelumnya. (2) Telunjuk didahulukan bila bersamaan dengan ayun telapak; cooldown global 500 ms agar tidak ada dua swipe. (3) Ayun telapak lebih sensitif: ambang 0.10→0.07, tahan 60→40 ms, jendela 600→500 ms, cooldown 900→700 ms, penghalusan 0.6→0.75, dominasi vertikal 1.5→1.3. (4) Responsivitas: fps analisis diminta tetap 30 (Camera2 AE_TARGET_FPS_RANGE) karena kamera depan turun ke 15 fps saat redup; resolusi 640x480→320x240; batas throttle 40 fps (tidak membuang frame).
+- Risiko: ambang longgar + pose bisa menambah salah trigger; 30 fps tetap bisa membuat gambar lebih gelap/berisik di ruangan redup dan menambah baterai/panas. `enablePalm`/`enableFinger` di `GestureModels.kt` bisa dimatikan salah satu.
+- Status: belum dikompilasi/diuji.

@@ -114,8 +114,8 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
     private companion object {
         /** Jika tangan hilang lebih lama dari ini, riwayat gerakan dibuang (ms). */
         const val MAX_GAP_MS = 500L
-        const val SMOOTH_ALPHA = 0.6f
+        const val SMOOTH_ALPHA = 0.75f
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.5f
+        const val VERTICAL_DOMINANCE = 1.3f
     }
 }
