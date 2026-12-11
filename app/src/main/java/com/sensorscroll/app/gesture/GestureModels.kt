@@ -11,8 +11,10 @@ enum class GestureType {
  * nilai sebenarnya dibaca dari tabel gesture_mappings dan calibration_profiles.
  */
 data class GestureConfig(
-    /** Jarak gerak telapak minimum, relatif terhadap tinggi gambar (0..1). */
+    /** Jarak gerak telapak minimum ke BAWAH (video sebelumnya), relatif terhadap tinggi gambar (0..1). */
     val moveThreshold: Float = 0.07f,
+    /** Jarak gerak telapak minimum ke ATAS (video berikutnya). Sengaja lebih kecil agar lebih sensitif. */
+    val moveThresholdUp: Float = 0.035f,
     /** Gerakan harus berlangsung minimal selama ini (ms). */
     val holdMs: Long = 40L,
     /** Jendela waktu untuk membandingkan posisi awal dan sekarang (ms). */

@@ -67,7 +67,10 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
 
         // Gerakan harus dominan vertikal; ayunan menyamping/diagonal diabaikan
         val vertical = abs(dy) >= VERTICAL_DOMINANCE * abs(dx)
-        val dir = if (span >= cfg.holdMs && abs(dy) >= cfg.moveThreshold && vertical) {
+        // Ambang naik lebih kecil dari turun: naik sedikit sudah terhitung,
+        // sementara turun tetap ketat agar tangan yang kembali tidak memicu video sebelumnya.
+        val threshold = if (dy < 0f) cfg.moveThresholdUp else cfg.moveThreshold
+        val dir = if (span >= cfg.holdMs && abs(dy) >= threshold && vertical) {
             if (dy < 0f) -1 else 1
         } else {
             0
