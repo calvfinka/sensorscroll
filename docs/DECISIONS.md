@@ -89,3 +89,11 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - Keputusan: (1) HP bergetar singkat tiap gestur terbaca di luar aplikasi; (2) notifikasi menampilkan status kamera, tangan, jumlah gestur, swipe berhasil/gagal; (3) swipe memakai GestureResultCallback sehingga penolakan sistem tercatat; (4) watchdog membuka ulang kamera bila tidak ada frame 4 detik; (5) swipe sedikit melengkung, durasi 220 ms.
 - Alasan: tanpa laptop/logcat, notifikasi adalah satu-satunya jendela diagnosis saat TikTok di depan.
 - Status: belum dikompilasi/diuji.
+
+## D-016 — v0.3.2: pengenalan telapak lebih cepat dan lebih akurat
+
+- Konteks: uji v0.3.1 di A36 (11 Des 2026): swipe berjalan (4 gestur, 4 swipe berhasil, 0 gagal), tetapi sensor terasa kurang akurat dan lambat mengenali telapak.
+- Temuan di kode: (1) gestur sah setelah 5 frame stabil pada 12 fps (± 0,4 dtk jeda) di atas waktu gerak; (2) keyakinan deteksi/pelacakan 0,7 membuat tangan lambat tertangkap dan mudah hilang; (3) nilai seed database lama (0,7 / 5 frame / 1200 ms / 0,15) tetap dipakai walau default kode diubah; (4) tiap frame disalin dan diputar dua kali sebagai bitmap; (5) gerakan menyamping tidak disaring.
+- Keputusan: ambang gerak 0,15 → 0,10; tahan 200 → 60 ms; jendela 900 → 600 ms; keyakinan 0,7 → 0,5; frame stabil 5 → 2; cooldown 1200 → 900 ms; 12 → 20 fps; tangan hilang ≤ 500 ms tidak mereset riwayat; posisi dihaluskan (EMA 0,6); gerakan harus dominan vertikal (|dy| ≥ 1,5 × |dx|, x diskalakan 0,75); rotasi frame diserahkan ke MediaPipe (ImageProcessingOptions); konfigurasi gestur kini dari kode, bukan database; notifikasi menampilkan fps.
+- Risiko: ambang lebih longgar bisa menambah salah trigger; cooldown dan syarat vertikal menahannya. fps 20 menambah baterai/panas. Belum dikompilasi/diuji.
+- Status: belum dikompilasi/diuji.

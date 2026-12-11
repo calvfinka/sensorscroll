@@ -119,3 +119,17 @@ Tarik bar notifikasi ke bawah → "SensorScroll: kamera aktif" (ketuk untuk memb
 | gestur naik, HP tidak bergetar | Gestur tidak terbaca | Turunkan ambang (bagian E) |
 | HP bergetar, "swipe gagal" naik | Sistem/aplikasi menolak swipe | Kirim nama aplikasi ke Claude |
 | HP bergetar, "swipe berhasil" naik, video tak pindah | Swipe sampai tetapi aplikasi mengabaikan | Setel `swipe_distance_pct`/durasi |
+
+## J. v0.3.2 — Uji kecepatan & akurasi
+
+Baca notifikasi (bagian I); kini ada `fps: N` (diharapkan ± 15–20; jika < 10, HP terlalu berat/panas).
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Telapak terbuka, naik cepat sekali | HP bergetar ≤ 0,3 dtk setelah gerak, video berpindah |
+| 2 | Telapak muncul dari luar frame lalu langsung diayun | Tetap terbaca (tidak perlu menunggu lama) |
+| 3 | Ayunan menyamping kiri-kanan | Tidak memicu swipe |
+| 4 | Naik lalu turun cepat | Satu swipe saja |
+| 5 | 5 menit menonton tanpa gestur (bicara, menggaruk) | Hitung gestur salah; catat |
+
+Jika terlalu sensitif: naikkan `moveThreshold` (0.10 → 0.13) atau `minStableFrames` (2 → 3) di `GestureModels.kt`. Jika masih lambat: turunkan `moveThreshold` (→ 0.08).

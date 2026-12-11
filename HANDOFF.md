@@ -3,7 +3,7 @@
 Dokumen serah-terima agar sesi Claude baru bisa langsung melanjutkan tanpa mengulang dari nol.
 **Perbarui file ini di akhir setiap sesi.**
 
-Terakhir diperbarui: 11 Desember 2026 (v0.3.1)
+Terakhir diperbarui: 11 Desember 2026 (v0.3.2)
 
 ---
 
@@ -38,6 +38,8 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] v0.2.1 (11 Des 2026): ikon aplikasi + kemudahan pengaktifan (status aksesibilitas/baterai, tombol Setelan terbatas & Baterai) — D-014, belum dikompilasi
 - [x] v0.3.0 (11 Des 2026): foreground service kamera (gestur → swipe di aplikasi lain), layar satu tombol, kunci debug di-cache di Actions — belum dikompilasi/diuji
 - [x] v0.3.1 (11 Des 2026): diagnosis di notifikasi + getar + callback hasil swipe + watchdog kamera (D-015) — belum dikompilasi/diuji. Laporan pemilik: v0.3.0 "Aktif" tetapi TikTok tidak berpindah video.
+- [x] v0.3.1 diuji di A36 (11 Des 2026): swipe berhasil (4/4, gagal 0), tetapi sensor kurang akurat & lambat mengenali telapak
+- [x] v0.3.2 (11 Des 2026): pengenalan telapak dipercepat + disaring (D-016) — belum dikompilasi/diuji
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
 - [ ] Fase 2 bagian 3: tombol melayang on/off
@@ -83,10 +85,10 @@ Rincian lengkap ada di `README.md`.
 
 ## 8. Langkah berikutnya (urut)
 
-1. Unggah isi zip v0.3.1 ke repo, tunggu Build APK hijau (jika merah, kirim ± 30 baris log).
-2. Copot APK lama sekali (kunci tanda tangan berubah), pasang 0.3.0, ketuk Mulai.
+1. Unggah isi zip v0.3.2 ke repo, tunggu Build APK hijau (jika merah, kirim ± 30 baris log).
+2. Pasang APK 0.3.2 (timpa), ketuk Mulai.
 3. Uji di TikTok/Reels/Shorts/X; baca notifikasi (TESTING bagian I) dan lapor teksnya: terbaca atau tidak, salah trigger, baterai, panas.
-4. Setel ambang gestur dari hasil uji. Tombol melayang (bagian 3) ditunda sampai diminta.
+4. Uji TESTING bagian J; setel ambang gestur dari hasil uji (kecepatan, salah trigger, fps). Tombol melayang (bagian 3) ditunda sampai diminta.
 
 Catatan: izin Aksesibilitas tidak bisa dihapus (wajib untuk swipe). Setelah HP restart / force stop,
 buka aplikasi lalu ketuk Mulai. Tombol "Uji swipe" dan "Tandai salah trigger" dihapus di v0.3.0.
@@ -125,3 +127,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Build hijau, Fase 1 lolos uji di A36. Fase 2 bagian 1 ditulis: ScrollAccessibilityService + tombol "Uji swipe" (v0.2.0), D-013, TESTING bagian G. Belum dikompilasi. |
 | 2026-12-11 | Pemilik minta pengaktifan aksesibilitas lebih mudah + ikon app: v0.2.1, D-014, TESTING G diperbarui. Belum dikompilasi; menunggu hasil uji. |
 | 2026-12-11 | Sesi lanjutan (limit): v0.3.0 tidak menggeser TikTok. Ditambah diagnosis notifikasi, getar, callback swipe, watchdog kamera → v0.3.1 (D-015, TESTING I). Belum dikompilasi. |
+| 2026-12-11 | Uji v0.3.1: swipe jalan, tapi lambat/kurang akurat. Dibuat v0.3.2 (D-016, TESTING J): ambang lebih longgar, 20 fps, penghalusan, filter vertikal, rotasi di MediaPipe. Belum dikompilasi. |

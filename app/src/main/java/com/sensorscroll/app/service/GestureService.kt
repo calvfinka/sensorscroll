@@ -61,6 +61,10 @@ class GestureService : LifecycleService() {
     @Volatile private var frames = 0L
     @Volatile private var lastFrameMs = 0L
     @Volatile private var lastHandMs = 0L
+    @Volatile private var results = 0L
+    private var fpsMark = 0L
+    private var fpsCount = 0L
+    private var fpsValue = 0
     private var swipeOk = 0
     private var swipeFail = 0
     private var cameraRestarts = 0
@@ -120,21 +124,15 @@ class GestureService : LifecycleService() {
         try {
             val db = AppDatabase.get(applicationContext)
             val config = withContext(Dispatchers.IO) {
-                val up = db.gestureMappingDao().byType(GestureType.PALM_MOVE_UP.name)
                 val cal = db.calibrationDao().active()
                 val newSession = UsageSession(
                     startedAt = System.currentTimeMillis(),
                     calibrationProfileId = cal?.id
                 )
                 session = newSession.copy(id = db.usageSessionDao().insert(newSession))
-                val base = GestureConfig()
-                base.copy(
-                    moveThreshold = cal?.palmMoveThreshold ?: base.moveThreshold,
-                    holdMs = cal?.palmHoldMs?.toLong() ?: base.holdMs,
-                    minConfidence = up?.minConfidence ?: base.minConfidence,
-                    minStableFrames = up?.minStableFrames ?: base.minStableFrames,
-                    cooldownMs = up?.cooldownMs?.toLong() ?: base.cooldownMs
-                )
+                // Ambang gerak/keyakinan/frame/cooldown memakai nilai kode (D-016):
+                // nilai lama di database hasil seed v0.3.x terlalu ketat dan tidak dipakai lagi.
+                GestureConfig()
             }
 
             val det = HandDetector(applicationContext, config.minConfidence, ::onHandResult) {
@@ -171,14 +169,19 @@ class GestureService : LifecycleService() {
     /** Dipanggil dari thread MediaPipe. */
     private fun onHandResult(result: HandLandmarkerResult) {
         val rec = recognizer ?: return
+        results++
         val hand = result.landmarks().firstOrNull()
         if (hand != null) lastHandMs = SystemClock.uptimeMillis()
         val out = if (hand == null || hand.size < 21) {
             rec.onNoHand(result.timestampMs())
         } else {
             var sum = 0f
-            for (i in PALM_INDICES) sum += hand[i].y()
-            rec.onHand(result.timestampMs(), sum / PALM_INDICES.size)
+            var sumX = 0f
+            for (i in PALM_INDICES) {
+                sum += hand[i].y()
+                sumX += hand[i].x()
+            }
+            rec.onHand(result.timestampMs(), sumX / PALM_INDICES.size, sum / PALM_INDICES.size)
         }
         val gesture = out.gesture
         ContextCompat.getMainExecutor(this).execute {
@@ -259,7 +262,12 @@ class GestureService : LifecycleService() {
             else -> "kamera: ok"
         }
         val handText = if (now - lastHandMs < 600L) "tangan: terlihat" else "tangan: tidak"
-        val text = "$cameraText • $handText\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail"
+        if (now - fpsMark >= 3000L) {
+            fpsValue = if (fpsMark == 0L) 0 else ((results - fpsCount) * 1000L / (now - fpsMark)).toInt()
+            fpsMark = now
+            fpsCount = results
+        }
+        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail"
         diag = text
         onChange?.invoke()
         try {

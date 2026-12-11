@@ -15,24 +15,38 @@ import kotlin.math.abs
  */
 class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
 
-    private class Sample(val tMs: Long, val y: Float)
+    private class Sample(val tMs: Long, val x: Float, val y: Float)
 
     private val samples = ArrayDeque<Sample>()
     private var lastHandMs = 0L
     private var cooldownUntilMs = 0L
     private var streakDir = 0
     private var streakCount = 0
+    private var smoothX = 0f
+    private var smoothY = 0f
+    private var hasSmooth = false
 
     /** Dipanggil saat ada tangan. [palmY] = posisi vertikal telapak (0 = atas, 1 = bawah). */
-    fun onHand(tMs: Long, palmY: Float): RecognizerOutput {
+    fun onHand(tMs: Long, palmX: Float, palmY: Float): RecognizerOutput {
         val cfg = config
 
         // Tangan sempat hilang cukup lama: mulai dari awal
         if (lastHandMs != 0L && tMs - lastHandMs > MAX_GAP_MS) {
             samples.clear()
             resetStreak()
+            hasSmooth = false
         }
         lastHandMs = tMs
+
+        // Haluskan getaran kecil (EMA ringan) tanpa menambah jeda berarti
+        if (hasSmooth) {
+            smoothX += SMOOTH_ALPHA * (palmX - smoothX)
+            smoothY += SMOOTH_ALPHA * (palmY - smoothY)
+        } else {
+            smoothX = palmX
+            smoothY = palmY
+            hasSmooth = true
+        }
 
         if (tMs < cooldownUntilMs) {
             samples.clear()
@@ -40,16 +54,20 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
             return RecognizerOutput(true, 0f, 0, null, "COOLDOWN")
         }
 
-        samples.addLast(Sample(tMs, palmY))
+        samples.addLast(Sample(tMs, smoothX, smoothY))
         while (samples.isNotEmpty() && tMs - samples.first().tMs > cfg.windowMs) {
             samples.removeFirst()
         }
 
         val first = samples.first()
-        val dy = palmY - first.y
+        val dy = smoothY - first.y
+        // Skala x ke satuan yang sebanding dengan y (gambar 3:4 tegak)
+        val dx = (smoothX - first.x) * ASPECT
         val span = tMs - first.tMs
 
-        val dir = if (span >= cfg.holdMs && abs(dy) >= cfg.moveThreshold) {
+        // Gerakan harus dominan vertikal; ayunan menyamping/diagonal diabaikan
+        val vertical = abs(dy) >= VERTICAL_DOMINANCE * abs(dx)
+        val dir = if (span >= cfg.holdMs && abs(dy) >= cfg.moveThreshold && vertical) {
             if (dy < 0f) -1 else 1
         } else {
             0
@@ -83,6 +101,7 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
         if (lastHandMs != 0L && tMs - lastHandMs > MAX_GAP_MS) {
             samples.clear()
             resetStreak()
+            hasSmooth = false
         }
         return RecognizerOutput(false, 0f, 0, null, null)
     }
@@ -94,6 +113,9 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
 
     private companion object {
         /** Jika tangan hilang lebih lama dari ini, riwayat gerakan dibuang (ms). */
-        const val MAX_GAP_MS = 300L
+        const val MAX_GAP_MS = 500L
+        const val SMOOTH_ALPHA = 0.6f
+        const val ASPECT = 0.75f
+        const val VERTICAL_DOMINANCE = 1.5f
     }
 }

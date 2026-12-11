@@ -12,19 +12,19 @@ enum class GestureType {
  */
 data class GestureConfig(
     /** Jarak gerak telapak minimum, relatif terhadap tinggi gambar (0..1). */
-    val moveThreshold: Float = 0.15f,
+    val moveThreshold: Float = 0.10f,
     /** Gerakan harus berlangsung minimal selama ini (ms). */
-    val holdMs: Long = 200L,
+    val holdMs: Long = 60L,
     /** Jendela waktu untuk membandingkan posisi awal dan sekarang (ms). */
-    val windowMs: Long = 900L,
+    val windowMs: Long = 600L,
     /** Ambang keyakinan deteksi tangan (0..1), diteruskan ke MediaPipe. */
-    val minConfidence: Float = 0.7f,
+    val minConfidence: Float = 0.5f,
     /** Jumlah frame berturut-turut agar gestur dianggap sah. */
-    val minStableFrames: Int = 5,
+    val minStableFrames: Int = 2,
     /** Jeda setelah gestur sah, supaya gerakan kembali tidak terhitung (ms). */
-    val cooldownMs: Long = 1200L,
+    val cooldownMs: Long = 900L,
     /** Target frame per detik untuk analisis kamera. */
-    val targetFps: Int = 12
+    val targetFps: Int = 20
 )
 
 /** Hasil pemrosesan satu frame oleh pengenal gestur. */

@@ -2,11 +2,11 @@ package com.sensorscroll.app.detection
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.os.SystemClock
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
+import com.google.mediapipe.tasks.vision.core.ImageProcessingOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
@@ -65,11 +65,13 @@ class HandDetector(
             imageProxy.close()
         }
 
-        val matrix = Matrix().apply { postRotate(rotationDegrees) }
-        val upright = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        // Rotasi diserahkan ke MediaPipe (tanpa menyalin bitmap kedua kali)
+        val options = ImageProcessingOptions.builder()
+            .setRotationDegrees(rotationDegrees.toInt())
+            .build()
 
         try {
-            current.detectAsync(BitmapImageBuilder(upright).build(), frameTimeMs)
+            current.detectAsync(BitmapImageBuilder(bitmap).build(), options, frameTimeMs)
         } catch (e: RuntimeException) {
             // Terjadi jika detektor ditutup saat frame masih diproses; aman diabaikan.
         }
