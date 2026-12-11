@@ -163,3 +163,26 @@ Ketuk Mulai di layar SensorScroll, lalu tunjukkan telapak terbuka ke kamera. Tek
 | 5 | Tangan digerak maju-mundur saat kalibrasi | Tidak selesai sampai tangan stabil (atau habis waktu) |
 
 Lapor ke Claude: angka `tangan: 0.xx` pada jarak biasa kamu. Jika di jarak biasa selalu keluar ×0.7 atau ×1.4, acuan `HandSize.REFERENCE` (0.20) di `HandSizeCalibrator.kt` perlu diganti ke angka itu.
+
+## M. v0.5.1 — Like dengan jempol
+
+Nyalakan "Like dengan jempol 👍" di kartu Mulai (default nyala). Notifikasi/diag memuat baris `like: N • gagal: N • app tak dikenal: N • app: <nama paket>`.
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Di TikTok, jempol ke atas (jari menekuk) tahan 1 detik | Video ter-Like (double tap tengah), HP getar 2x pendek, `like: 1` |
+| 2 | Tahan jempol 5 detik | Hanya 1 Like; turunkan tangan ±1 detik, ulangi → Like lagi |
+| 3 | Jempol ditahan < 1 detik lalu diturunkan | Tidak ada Like |
+| 4 | Di Instagram Reels, ulangi nomor 1 | Ter-Like (double tap) |
+| 5 | Di YouTube Shorts, ulangi nomor 1 | Tombol Like di kanan layar terketuk. Catat: kena atau meleset? |
+| 6 | Di Shorts, Like video yang SUDAH di-Like | Like batal (toggle). Ini perilaku yang diketahui (D-021) |
+| 7 | Di app lain (Chrome, WhatsApp), jempol 1 detik | Tidak ada ketukan, tidak getar, `app tak dikenal` +1 |
+| 8 | Matikan tombol Like saat layanan berjalan | Jempol tidak lagi memicu, diag `like: nonaktif` |
+| 9 | Telunjuk atas/bawah dan ayun telapak | Tetap scroll seperti biasa |
+| 10 | 5 menit menonton tanpa gestur (kepalan, mengacung jempol sambil bicara) | Catat Like salah |
+| 11 | Di layar SensorScroll sendiri, jempol 1 detik | Teks "Terbaca: 👍 LIKE (hanya latihan)", tidak ada ketukan |
+
+Penyetelan:
+- Like Shorts meleset: ubah `LIKE_BUTTON_X_PCT` / `LIKE_BUTTON_Y_PCT` di `ScrollAccessibilityService.kt` (default 93 / 48). Naikkan Y bila ketukan terlalu tinggi.
+- Aplikasi tidak dikenali: baca nama paket di baris `app:` pada diag (mis. TikTok versi lain) lalu tambahkan ke `DOUBLE_TAP_APPS` / `TAP_BUTTON_APPS`.
+- Jempol sulit terbaca: longgarkan `VERTICAL_DOMINANCE` (1.2 → 1.0) atau `THUMB_MIN_RATIO` (0.45 → 0.35) di `ThumbsUpRecognizer.kt`. Terlalu mudah salah trigger: sebaliknya, atau naikkan `likeHoldMs` di `GestureModels.kt`.

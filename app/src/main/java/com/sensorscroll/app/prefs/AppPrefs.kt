@@ -48,6 +48,13 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_AWAITING_A11Y, value).apply()
         }
 
+    /** Fitur Like (jempol 1 detik). Dibaca langsung oleh layanan, jadi berlaku seketika. */
+    var likeEnabled: Boolean
+        get() = sp.getBoolean(KEY_LIKE_ENABLED, true)
+        set(value) {
+            sp.edit().putBoolean(KEY_LIKE_ENABLED, value).apply()
+        }
+
     fun saveCalibration(size: Float) {
         handSize = size
         calibratedAt = System.currentTimeMillis()
@@ -58,6 +65,7 @@ class AppPrefs(context: Context) {
         const val MODE_FINGER = 1
         const val MODE_PALM = 2
 
+        private const val KEY_LIKE_ENABLED = "like_enabled"
         private const val KEY_MODE = "gesture_mode"
         private const val KEY_AWAITING_A11Y = "awaiting_a11y"
         private const val FILE = "sensorscroll_prefs"

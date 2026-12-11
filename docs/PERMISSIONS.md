@@ -22,7 +22,7 @@ Catatan: nama izin foreground service untuk kamera dan aturannya perlu diverifik
 
 - **Kamera:** "SensorScroll memakai kamera depan untuk melihat gerakan tangan kamu. Gambar diproses langsung di HP dan tidak disimpan atau dikirim ke mana pun."
 - **Notifikasi:** "Notifikasi ini menandakan kamera sedang aktif, supaya kamu selalu tahu dan bisa mematikannya."
-- **Aksesibilitas:** "Izin ini dibutuhkan agar SensorScroll bisa menggulir layar aplikasi lain atas perintah gestur kamu. SensorScroll tidak membaca isi layar, pesan, atau kata sandi."
+- **Aksesibilitas:** "Izin ini dibutuhkan agar SensorScroll bisa menggulir dan mengetuk (Like) di aplikasi lain atas perintah gestur kamu. SensorScroll hanya mengetahui nama aplikasi yang sedang terbuka; tidak membaca isi layar, pesan, atau kata sandi."
 - **Tampil di atas aplikasi lain:** "Dipakai untuk menampilkan tombol kecil agar kamu bisa menyalakan/mematikan SensorScroll dengan cepat."
 
 ## Alur onboarding yang disarankan

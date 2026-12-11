@@ -3,7 +3,7 @@
 Dokumen serah-terima agar sesi Claude baru bisa langsung melanjutkan tanpa mengulang dari nol.
 **Perbarui file ini di akhir setiap sesi.**
 
-Terakhir diperbarui: 12 Desember 2026 (v0.5.0)
+Terakhir diperbarui: 12 Desember 2026 (v0.5.1)
 
 ---
 
@@ -45,6 +45,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] v0.4.0 (11 Des 2026): Tahap 1 — kalibrasi otomatis ukuran tangan, ambang gerak ikut jarak HP (D-018, TESTING L) — belum dikompilasi/diuji
 - [x] v0.4.1 (12 Des 2026): APK release signed (D-019): signing via GitHub Secrets, workflow build-release.yml, panduan docs/RELEASE_SIGNING.md — belum dijalankan; pemilik perlu membuat keystore & mengisi 4 secret
 - [x] v0.5.0 (12 Des 2026): Tahap 2 — layar pemasangan 3 langkah, auto-kembali ke app setelah aksesibilitas nyala, bantuan "Setelan terbatas" otomatis, pilihan mode gestur, tema gelap ringan, docs/INSTALL.md (D-020) — belum dikompilasi/diuji
+- [x] v0.5.1 (12 Des 2026): fitur Like — jempol 1 detik; TikTok/Reels = double tap tengah, YouTube Shorts = tap tombol Like kanan layar; getar 2x saat berhasil; tombol on/off di kartu Mulai (D-021, TESTING M) — belum dikompilasi/diuji
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
 - [ ] Fase 2 bagian 3: tombol melayang on/off
@@ -98,6 +99,7 @@ Rincian lengkap ada di `README.md`.
 Catatan: izin Aksesibilitas tidak bisa dihapus (wajib untuk swipe). Setelah HP restart / force stop,
 buka aplikasi lalu ketuk Mulai. Tombol "Uji swipe" dan "Tandai salah trigger" dihapus di v0.3.0.
 
+- Uji v0.5.1 (TESTING M): terutama posisi tombol Like Shorts (`LIKE_BUTTON_X_PCT/Y_PCT`), nama paket TikTok di diag `app:`, dan salah trigger jempol. Ingat: Like YouTube Shorts itu toggle (tap kedua = batal Like).
 - Uji v0.5.0 (layar baru): pasang bersih → ikuti 3 kartu; cek apakah aplikasi otomatis kembali setelah aksesibilitas nyala, kartu "Setelan terbatas" muncul, mode gestur tersimpan.
 
 ## 9. Catatan gaya kerja untuk Claude
@@ -139,3 +141,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Sesi kena limit saat membuat kalibrasi + onboarding; kode tidak sampai tersimpan. Dikerjakan ulang bertahap: Tahap 1 selesai (v0.4.0: HandSizeCalibrator, AppPrefs, GestureConfig.scaled, kalibrasi di GestureService, D-018, TESTING L). Tahap 2 (onboarding) menunggu. Belum dikompilasi. |
 | 2026-12-12 | Pemilik minta APK signed release: signingConfig dari env, build-release.yml, RELEASE_SIGNING.md, nama file jelas (debug vs signed), D-019. Belum dijalankan. |
 | 2026-12-12 | Pemilik minta redesign tampilan & alur pemasangan (Play Protect, aksesibilitas) dan optimasi HP kelas bawah. v0.5.0: layar 3 langkah, auto-kembali, bantuan setelan terbatas, mode gestur, INSTALL.md, D-020. Belum dikompilasi. |
+| 2026-12-12 | Pemilik minta fitur Like: v0.5.1 — ThumbsUpRecognizer (tahan 1 dtk), deteksi aplikasi via packageName event aksesibilitas, double tap (TikTok/IG) vs tap tombol (YouTube), getar 2x saat berhasil, tombol on/off (D-021). Belum dikompilasi. |

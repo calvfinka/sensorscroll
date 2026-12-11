@@ -110,6 +110,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Tombol on/off Like: disimpan di AppPrefs dan dibaca layanan langsung, jadi berlaku seketika
+        b.likeSwitch.isChecked = prefs.likeEnabled
+        b.likeSwitch.setOnCheckedChangeListener { _, on -> prefs.likeEnabled = on }
+
         b.installHelpButton.setOnClickListener { showInstallHelp() }
     }
 
@@ -281,7 +285,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderStart(running: Boolean) {
         val base = GestureService.message.ifEmpty {
-            "Ketuk Mulai, lalu buka TikTok / Reels / Shorts. Angkat telunjukmu ke kamera depan."
+            "Ketuk Mulai, lalu buka TikTok / Reels / Shorts. Telunjuk untuk scroll, jempol 1 detik untuk Like."
         }
         val text =
             if (running && GestureService.diag.isNotEmpty()) "$base\n\n${GestureService.diag}" else base

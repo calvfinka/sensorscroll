@@ -3,7 +3,10 @@ package com.sensorscroll.app.gesture
 /** Jenis gestur yang dikenali. Nama enum sama dengan kolom gesture_type di database. */
 enum class GestureType {
     PALM_MOVE_UP,
-    PALM_MOVE_DOWN
+    PALM_MOVE_DOWN,
+
+    /** Jempol ke atas ditahan [GestureConfig.likeHoldMs] → Like. */
+    THUMBS_UP
 }
 
 /**
@@ -34,7 +37,9 @@ data class GestureConfig(
     /** Gestur ayun telapak aktif. */
     val enablePalm: Boolean = true,
     /** Gestur telunjuk ke atas/bawah aktif. */
-    val enableFinger: Boolean = true
+    val enableFinger: Boolean = true,
+    /** Jempol harus ditahan selama ini sebelum Like terkirim (ms). */
+    val likeHoldMs: Long = 1000L
 ) {
     /**
      * Ambang gerak dikalikan [factor] hasil kalibrasi ukuran tangan (HandSize.factorFor).

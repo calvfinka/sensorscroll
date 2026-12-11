@@ -80,6 +80,7 @@ Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `ap
 - Accessibility Service untuk mengirim aksi scroll ke aplikasi lain
 - Foreground service + notifikasi "Kamera aktif"
 - Floating button untuk on/off cepat
+- Like hands-free (v0.5.1): jempol ke atas 1 detik. TikTok/Reels = double tap tengah layar, YouTube Shorts = tap tombol Like. Ada tombol on/off
 
 **Fase 3**
 - Kedipan / anggukan kepala sebagai pemicu

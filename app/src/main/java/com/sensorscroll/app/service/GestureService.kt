@@ -35,6 +35,7 @@ import com.sensorscroll.app.gesture.GestureType
 import com.sensorscroll.app.gesture.HandSize
 import com.sensorscroll.app.gesture.HandSizeCalibrator
 import com.sensorscroll.app.gesture.PalmGestureRecognizer
+import com.sensorscroll.app.gesture.ThumbsUpRecognizer
 import com.sensorscroll.app.prefs.AppPrefs
 import com.sensorscroll.app.scroll.ScrollAccessibilityService
 import kotlinx.coroutines.CancellationException
@@ -54,6 +55,7 @@ class GestureService : LifecycleService() {
     private var started = false
     @Volatile private var recognizer: PalmGestureRecognizer? = null
     @Volatile private var pose: FingerPoseRecognizer? = null
+    @Volatile private var thumb: ThumbsUpRecognizer? = null
     @Volatile private var cfg = GestureConfig()
     private var baseCfg = GestureConfig()
 
@@ -83,6 +85,9 @@ class GestureService : LifecycleService() {
     private var fpsValue = 0
     private var swipeOk = 0
     private var swipeFail = 0
+    private var likeOk = 0
+    private var likeFail = 0
+    private var likeSkipped = 0
     private var cameraRestarts = 0
     private val mainHandler = Handler(Looper.getMainLooper())
     private val watchdog = object : Runnable {
@@ -131,7 +136,7 @@ class GestureService : LifecycleService() {
         }
 
         isRunning = true
-        publish("Aktif. Buka TikTok/Reels, lalu ayunkan telapak atau acungkan telunjuk.")
+        publish("Aktif. Buka TikTok/Reels/Shorts: telunjuk/telapak untuk scroll, jempol 1 detik untuk Like.")
         lifecycleScope.launch { startDetection() }
         return START_NOT_STICKY
     }
@@ -161,6 +166,7 @@ class GestureService : LifecycleService() {
             detector = det
             cfg = config
             pose = FingerPoseRecognizer(config)
+            thumb = ThumbsUpRecognizer(config)
             recognizer = PalmGestureRecognizer(config)
             baseCfg = config
             beginCalibration()
@@ -209,6 +215,7 @@ class GestureService : LifecycleService() {
         if (xs == null || ys == null) {
             rec.onNoHand(result.timestampMs())
             pose?.onNoHand()
+            thumb?.onNoHand(result.timestampMs())
         } else {
             var sum = 0f
             var sumX = 0f
@@ -222,6 +229,12 @@ class GestureService : LifecycleService() {
             if (cfg.enableFinger) {
                 val g = pose?.onHand(result.timestampMs(), xs, ys)
                 if (g != null) gesture = g
+            }
+            // Jempol ditahan 1 detik = Like; mengalahkan gestur scroll yang kebetulan terbaca bersamaan
+            if (prefs.likeEnabled) {
+                if (thumb?.onHand(result.timestampMs(), xs, ys) == true) gesture = GestureType.THUMBS_UP
+            } else {
+                thumb?.reset()
             }
         }
         ContextCompat.getMainExecutor(this).execute {
@@ -312,6 +325,7 @@ class GestureService : LifecycleService() {
         cfg = scaled
         recognizer?.config = scaled
         pose?.config = scaled
+        thumb?.config = scaled
         calibInfo = if (handSize > 0f) {
             "tangan: ${"%.2f".format(handSize)} • ambang ×${"%.2f".format(factor)}"
         } else {
@@ -325,6 +339,10 @@ class GestureService : LifecycleService() {
         if (nowMs - lastActionMs < GLOBAL_COOLDOWN_MS) return
         lastActionMs = nowMs
         gestures++
+        if (gesture == GestureType.THUMBS_UP) {
+            onLike()
+            return
+        }
         val next = gesture == GestureType.PALM_MOVE_UP
         val label = if (next) "⬆ NAIK" else "⬇ TURUN"
         // Di layar SensorScroll sendiri gestur hanya ditampilkan (untuk latihan)
@@ -354,8 +372,53 @@ class GestureService : LifecycleService() {
         }
     }
 
+    /** Jempol 1 detik terbaca: kirim Like sesuai aplikasi yang sedang terbuka (thread utama). */
+    private fun onLike() {
+        // Di layar SensorScroll sendiri hanya latihan: tidak ada yang diketuk
+        if (appVisible) {
+            publish("Terbaca: 👍 LIKE (di layar ini hanya latihan)")
+            refreshDiag()
+            return
+        }
+        val service = ScrollAccessibilityService.instance
+        if (service == null) {
+            fail("Aksesibilitas mati. Nyalakan lagi, lalu ketuk Mulai.")
+            return
+        }
+        val start = service.like { done ->
+            if (done) {
+                likeOk++
+                actions++
+                buzzLike() // getar hanya bila Like benar-benar terkirim
+            } else {
+                likeFail++
+            }
+            refreshDiag()
+        }
+        when (start) {
+            ScrollAccessibilityService.LikeStart.STARTED -> Unit
+            ScrollAccessibilityService.LikeStart.UNSUPPORTED_APP -> {
+                likeSkipped++
+                refreshDiag()
+            }
+            ScrollAccessibilityService.LikeStart.REJECTED -> {
+                likeFail++
+                refreshDiag()
+            }
+        }
+    }
+
     /** Getar singkat: tanda gestur terbaca saat kamu sedang di aplikasi lain. */
     private fun buzz() {
+        vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+
+    /** Dua getaran pendek: tanda Like berhasil (beda dari getar tunggal tanda scroll). */
+    private fun buzzLike() {
+        vibrate(VibrationEffect.createWaveform(longArrayOf(0L, 40L, 60L, 40L), -1))
+    }
+
+    private fun vibrate(effect: VibrationEffect) {
         try {
             val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 getSystemService(VibratorManager::class.java).defaultVibrator
@@ -363,7 +426,7 @@ class GestureService : LifecycleService() {
                 @Suppress("DEPRECATION")
                 getSystemService(VIBRATOR_SERVICE) as Vibrator
             }
-            vibrator.vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
+            vibrator.vibrate(effect)
         } catch (e: Exception) {
             // getar hanya bantuan; boleh gagal
         }
@@ -400,7 +463,13 @@ class GestureService : LifecycleService() {
             fpsCount = results
         }
         val calibText = if (calibrating) "kalibrasi: berjalan" else "kalibrasi: $calibInfo"
-        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$calibText"
+        val likeText = if (prefs.likeEnabled) {
+            "like: $likeOk • gagal: $likeFail • app tak dikenal: $likeSkipped • app: " +
+                (ScrollAccessibilityService.instance?.foregroundPackage ?: "belum terbaca")
+        } else {
+            "like: nonaktif"
+        }
+        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$likeText\n$calibText"
         diag = text
         onChange?.invoke()
         try {
@@ -436,6 +505,7 @@ class GestureService : LifecycleService() {
         calibInfo = ""
         recognizer = null
         pose = null
+        thumb = null
         camera?.stop()
         camera?.shutdown()
         camera = null

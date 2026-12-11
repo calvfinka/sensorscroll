@@ -101,6 +101,24 @@
                 android:text="Naik = video berikutnya · Turun = video sebelumnya"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/likeSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="56dp"
+                android:text="Like dengan jempol 👍"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.15"
+                android:text="Tunjukkan jempol ke atas (jari lain menekuk) selama 1 detik. TikTok / Reels: double tap tengah layar. YouTube Shorts: ketuk tombol Like. HP bergetar dua kali kalau Like terkirim."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <include
