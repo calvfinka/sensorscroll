@@ -36,8 +36,9 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] Prototipe Fase 1 diuji di Galaxy A36 5G: gestur NAIK/TURUN terbaca benar
 - [x] Fase 2 disetujui pemilik; kode bagian 1 ditulis (Accessibility Service + tombol "Uji swipe", v0.2.0) — belum dikompilasi
 - [x] v0.2.1 (11 Des 2026): ikon aplikasi + kemudahan pengaktifan (status aksesibilitas/baterai, tombol Setelan terbatas & Baterai) — D-014, belum dikompilasi
+- [x] v0.3.0 (11 Des 2026): foreground service kamera (gestur → swipe di aplikasi lain), layar satu tombol, kunci debug di-cache di Actions — belum dikompilasi/diuji
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
-- [ ] Fase 2 bagian 2: foreground service kamera (gestur → swipe saat aplikasi lain terbuka)
+- [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
 - [ ] Fase 2 bagian 3: tombol melayang on/off
 
 **Kode Fase 1 sudah ditulis atas persetujuan pemilik (11 Des 2026), tetapi belum pernah dikompilasi atau dijalankan** (lingkungan Claude tidak punya jaringan dan Android SDK). Versi library dipilih dari pengetahuan Claude dan belum diverifikasi; besar kemungkinan ada error build pertama. Mintalah pemilik menempelkan log error dari GitHub Actions, lalu perbaiki satu per satu.
@@ -81,10 +82,13 @@ Rincian lengkap ada di `README.md`.
 
 ## 8. Langkah berikutnya (urut)
 
-1. Pemilik menimpa file di repo dengan isi zip terbaru, lalu `git push` → tunggu Build APK hijau. Jika merah, minta ± 30 baris terakhir log.
-2. Pasang APK 0.2.1, aktifkan aksesibilitas sesuai `docs/TESTING.md` bagian G (termasuk "Izinkan setelan terbatas").
-3. Uji skenario 11–14 di TikTok, Reels, Shorts, X.
-4. Jika swipe berhasil → konfirmasi pemilik → tulis Fase 2 bagian 2 (foreground service kamera + gestur memicu swipe).
+1. Unggah isi zip v0.3.0 ke repo, tunggu Build APK hijau (jika merah, kirim ± 30 baris log).
+2. Copot APK lama sekali (kunci tanda tangan berubah), pasang 0.3.0, ketuk Mulai.
+3. Uji di TikTok/Reels/Shorts/X: terbaca atau tidak, salah trigger, baterai, panas.
+4. Setel ambang gestur dari hasil uji. Tombol melayang (bagian 3) ditunda sampai diminta.
+
+Catatan: izin Aksesibilitas tidak bisa dihapus (wajib untuk swipe). Setelah HP restart / force stop,
+buka aplikasi lalu ketuk Mulai. Tombol "Uji swipe" dan "Tandai salah trigger" dihapus di v0.3.0.
 
 ## 9. Catatan gaya kerja untuk Claude
 

@@ -4,8 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.graphics.Path
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 
@@ -17,8 +15,6 @@ import android.view.accessibility.AccessibilityEvent
  * Event aksesibilitas diabaikan; yang dipakai hanya kemampuan dispatchGesture().
  */
 class ScrollAccessibilityService : AccessibilityService() {
-
-    private val handler = Handler(Looper.getMainLooper())
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -34,13 +30,11 @@ class ScrollAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
-        cancelTest()
         instance = null
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        cancelTest()
         instance = null
         super.onDestroy()
     }
@@ -76,28 +70,10 @@ class ScrollAccessibilityService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
-    /**
-     * Uji tanpa kamera: setelah jeda, swipe "berikutnya" dua kali lalu "sebelumnya" sekali.
-     * Memberi waktu pengguna membuka TikTok/Reels terlebih dahulu.
-     */
-    fun runSwipeTest() {
-        cancelTest()
-        handler.postDelayed({ swipe(next = true) }, TEST_FIRST_DELAY_MS)
-        handler.postDelayed({ swipe(next = true) }, TEST_FIRST_DELAY_MS + TEST_GAP_MS)
-        handler.postDelayed({ swipe(next = false) }, TEST_FIRST_DELAY_MS + TEST_GAP_MS * 2)
-    }
-
-    fun cancelTest() {
-        handler.removeCallbacksAndMessages(null)
-    }
-
     companion object {
         /** Sama dengan nilai seed target_apps (swipe_distance_pct, swipe_duration_ms). */
         const val DEFAULT_DISTANCE_PCT = 60
         const val DEFAULT_DURATION_MS = 250L
-
-        const val TEST_FIRST_DELAY_MS = 5000L
-        const val TEST_GAP_MS = 3000L
 
         /** Terisi selama layanan aktif dan tersambung. Hanya diakses dari thread utama. */
         @Volatile

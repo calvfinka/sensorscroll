@@ -98,3 +98,12 @@ Hasil Fase 1 (11 Des 2026): gestur NAIK/TURUN terbaca dengan benar di Galaxy A36
 | 12 | Ketuk "Uji swipe", buka TikTok dalam 5 detik | Pindah video berikutnya 2× lalu kembali 1× |
 | 13 | Ulangi di Instagram Reels, YouTube Shorts, X | Catat mana yang berhasil |
 | 14 | Swipe terasa terlalu pendek/panjang atau tidak pindah | Catat; nanti setel `swipe_distance_pct` / `swipe_duration_ms` |
+
+## H. v0.3.0 — Pakai di aplikasi lain
+
+Menggantikan langkah tombol di bagian C dan G (layar sekarang hanya Mulai/Berhenti).
+
+1. Ketuk Mulai → izinkan kamera & notifikasi → nyalakan aksesibilitas (sekali) → ketuk Mulai lagi.
+2. Di layar SensorScroll gestur hanya ditampilkan ("Terbaca: …"), untuk latihan.
+3. Buka TikTok/Reels, ayunkan telapak: naik = video berikutnya.
+4. Berhenti lewat notifikasi atau tombol di aplikasi. Layar mati = kamera jeda.
