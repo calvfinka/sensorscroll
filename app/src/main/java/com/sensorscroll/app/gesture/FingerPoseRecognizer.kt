@@ -7,17 +7,23 @@ import kotlin.math.sqrt
  * Mengenali pose SATU JARI (telunjuk) yang mengarah ke atas atau ke bawah.
  * Telunjuk ke atas = PALM_MOVE_UP (video berikutnya), ke bawah = PALM_MOVE_DOWN (sebelumnya).
  *
- * Pose dianggap sah setelah stabil [GestureConfig.poseFrames] frame, lalu hanya
- * memicu satu kali; baru bisa memicu lagi setelah pose dilepas (atau arah berganti).
+ * Pose dianggap sah setelah stabil [GestureConfig.poseStableMs] (berbasis waktu, bukan jumlah
+ * frame, supaya sama di cahaya terang maupun redup saat fps turun), lalu hanya memicu satu kali;
+ * baru bisa memicu lagi setelah pose dilepas (atau arah berganti). Putus bacaan sangat singkat
+ * ([DROPOUT_MS]) tidak mengulang hitungan stabil.
  * Dipanggil dari satu thread saja (thread hasil MediaPipe).
  */
 class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
 
     private var streakDir = 0
-    private var streakCount = 0
+    private var streakStartMs = 0L
+    private var lastPoseMs = 0L
     private var noPoseFrames = 0
     private var armed = true
     private var cooldownUntilMs = 0L
+
+    /** Pengali waktu stabil saat bacaan berisik (cahaya redup/silau). 1.0 = normal. */
+    @Volatile var noiseScale = 1f
 
     /** [xs]/[ys]: 21 landmark tangan (0..1, y=0 di atas). */
     fun onHand(tMs: Long, xs: FloatArray, ys: FloatArray): GestureType? {
@@ -27,23 +33,24 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
         if (cls == 0) {
             noPoseFrames++
             if (noPoseFrames >= REARM_FRAMES) armed = true
-            streakDir = 0
-            streakCount = 0
+            if (tMs - lastPoseMs > DROPOUT_MS) {
+                streakDir = 0
+                streakStartMs = 0L
+            }
             return null
         }
         noPoseFrames = 0
+        lastPoseMs = tMs
 
-        if (cls != streakDir) {
+        if (cls != streakDir || streakStartMs == 0L) {
             streakDir = cls
-            streakCount = 1
+            streakStartMs = tMs
             armed = true // arah berganti: boleh memicu lagi
-        } else {
-            streakCount++
         }
 
         if (tMs < cooldownUntilMs || !armed) return null
 
-        if (streakCount >= cfg.poseFrames) {
+        if (tMs - streakStartMs >= (cfg.poseStableMs * noiseScale).toLong()) {
             armed = false
             cooldownUntilMs = tMs + cfg.poseCooldownMs
             return if (cls < 0) GestureType.PALM_MOVE_UP else GestureType.PALM_MOVE_DOWN
@@ -55,7 +62,7 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
         noPoseFrames++
         if (noPoseFrames >= REARM_FRAMES) armed = true
         streakDir = 0
-        streakCount = 0
+        streakStartMs = 0L
     }
 
     /** -1 = telunjuk ke atas, 1 = ke bawah, 0 = bukan pose satu jari. */
@@ -63,14 +70,14 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
         val wristTo = { i: Int -> dist(xs, ys, 0, i) }
 
         // Telunjuk lurus: ujung jauh dari pergelangan dibanding sendi & pangkalnya
-        val indexExtended = wristTo(8) > wristTo(6) * 1.12f && wristTo(8) > wristTo(5) * 1.5f
+        val indexExtended = wristTo(8) > wristTo(6) * 1.15f && wristTo(8) > wristTo(5) * 1.55f
         if (!indexExtended) return 0
 
         // Minimal 2 dari 3 jari lain menekuk (ujung tidak lebih jauh dari sendi tengah)
         var curled = 0
-        if (wristTo(12) < wristTo(10) * 1.05f) curled++
-        if (wristTo(16) < wristTo(14) * 1.05f) curled++
-        if (wristTo(20) < wristTo(18) * 1.05f) curled++
+        if (wristTo(12) < wristTo(10) * 1.0f) curled++
+        if (wristTo(16) < wristTo(14) * 1.0f) curled++
+        if (wristTo(20) < wristTo(18) * 1.0f) curled++
         if (curled < 2) return 0
 
         // Arah telunjuk: dari pangkal (5) ke ujung (8); harus dominan vertikal
@@ -88,7 +95,9 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
 
     private companion object {
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.3f
-        const val REARM_FRAMES = 2
+        const val VERTICAL_DOMINANCE = 1.6f
+        const val REARM_FRAMES = 3
+        /** Putus bacaan sependek ini tidak mengulang hitungan stabil (ms). */
+        const val DROPOUT_MS = 100L
     }
 }

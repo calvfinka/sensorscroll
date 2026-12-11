@@ -232,3 +232,29 @@ Penyetelan:
 | 8 | Putar layar / kirim app ke latar lalu kembali di halaman 3 | Tetap di halaman 3 |
 | 9 | Pasang v0.5.3 menimpa v0.5.2 | Onboarding muncul sekali, izin aksesibilitas tetap aktif |
 | 10 | Ukuran font sistem Besar / HP kecil | Semua teks terbaca dan tombol tidak terpotong |
+
+---
+
+## P. Cahaya dan akurasi gestur (v0.5.4)
+
+Uji tiap skenario di tiga kondisi: **terang** (siang / lampu menyala), **redup** (lampu kamar mati, layar saja), **silau** (membelakangi jendela terang). Lihat baris "cahaya: ..." di notifikasi.
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Mulai, tangan diangkat ke kamera lalu langsung diam | Tidak ada swipe saat tangan baru muncul |
+| 2 | Tangan diam di depan kamera 10 detik | Tidak ada swipe/Like/Home sendiri (kecuali pose Home/Like memang dibuat) |
+| 3 | Telunjuk ke atas, tahan ±0,3 detik | Satu swipe naik; lepas dan ulangi → swipe lagi |
+| 4 | Telunjuk ke bawah | Satu swipe turun |
+| 5 | Ayun telapak naik/turun dengan tegas | Swipe sesuai arah; ayunan pelan/goyang kecil tidak memicu |
+| 6 | Jempol ke atas 1 detik, tangan diam | Like; jempol sambil tangan digerakkan tidak memicu |
+| 7 | Telapak terbuka menghadap kamera 1,5 detik | Home; telapak miring/dari samping tidak memicu |
+| 8 | Tangan setengah keluar dari gambar | Tidak ada gestur |
+| 9 | Ruangan redup: ulangi 3-7 | Tetap terbaca; fps boleh turun ke ±15; catat berapa kali salah trigger per menit |
+| 10 | Silau/backlight: ulangi 3-7 | Tetap terbaca; catat salah trigger per menit |
+| 11 | Biarkan 5 menit tanpa tangan di gambar | `gestur: 0` bertambah 0 |
+
+Penyetelan (semua di `GestureModels.kt` kecuali dicatat):
+- Masih terlalu sering terpicu sendiri: naikkan `moveThresholdUp`/`moveThreshold`, `holdMs`, `poseStableMs`, atau `ENTRY_GRACE_MS` (PalmGestureRecognizer).
+- Jadi terlalu susah terpicu: turunkan angka yang sama sedikit demi sedikit (±20%), atau turunkan `minConfidence` ke 0,55.
+- Gelap masih buruk: turunkan `DARK_MEAN` ke 70 atau naikkan ke 95 di `LightNormalizer.kt` (mengatur kapan koreksi menyala) dan ubah faktor ×1,3 di `noiseScaleFor` (GestureService).
+- Gambar terlihat berisik/blur di gelap: ubah filter fps di `CameraRunner.pickFpsRange` (mis. `it.lower >= 20`).

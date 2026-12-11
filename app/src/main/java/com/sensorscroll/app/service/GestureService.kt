@@ -29,6 +29,7 @@ import com.sensorscroll.app.camera.CameraRunner
 import com.sensorscroll.app.data.AppDatabase
 import com.sensorscroll.app.data.UsageSession
 import com.sensorscroll.app.detection.HandDetector
+import com.sensorscroll.app.detection.LightNormalizer
 import com.sensorscroll.app.gesture.GestureConfig
 import com.sensorscroll.app.gesture.FingerPoseRecognizer
 import com.sensorscroll.app.gesture.GestureType
@@ -231,8 +232,17 @@ class GestureService : LifecycleService() {
             return
         }
 
+        // Tangan terpotong tepi gambar: landmark tidak bisa dipercaya, anggap tidak ada tangan
+        val hx = if (xs != null && ys != null && fullyInFrame(xs, ys)) xs else null
+        val hy = if (hx != null) ys else null
+
+        // Cahaya redup/silau membuat bacaan lebih berisik: ambang gerak dan waktu stabil dinaikkan
+        val noise = noiseScaleFor(detector?.lightLevel ?: 128f)
+        rec.noiseScale = noise
+        pose?.noiseScale = noise
+
         var gesture: GestureType? = null
-        if (xs == null || ys == null) {
+        if (hx == null || hy == null) {
             rec.onNoHand(result.timestampMs())
             pose?.onNoHand()
             thumb?.onNoHand(result.timestampMs())
@@ -241,20 +251,20 @@ class GestureService : LifecycleService() {
             var sum = 0f
             var sumX = 0f
             for (i in PALM_INDICES) {
-                sum += ys[i]
-                sumX += xs[i]
+                sum += hy[i]
+                sumX += hx[i]
             }
             val palm = rec.onHand(result.timestampMs(), sumX / PALM_INDICES.size, sum / PALM_INDICES.size)
             if (cfg.enablePalm) gesture = palm.gesture
             // Telunjuk ke atas/bawah didahulukan bila terbaca bersamaan
             if (cfg.enableFinger) {
-                val g = pose?.onHand(result.timestampMs(), xs, ys)
+                val g = pose?.onHand(result.timestampMs(), hx, hy)
                 if (g != null) gesture = g
             }
             // Telapak terbuka ditahan diam 1,5 detik = Home. Gestur scroll yang terbaca di frame
             // yang sama membatalkan hitungan (ayunan bukan tahanan).
             if (prefs.homeEnabled) {
-                if (palmHold?.onHand(result.timestampMs(), xs, ys) == true) {
+                if (palmHold?.onHand(result.timestampMs(), hx, hy) == true) {
                     gesture = GestureType.PALM_HOLD
                 } else if (gesture != null) {
                     palmHold?.restartHold()
@@ -264,7 +274,7 @@ class GestureService : LifecycleService() {
             }
             // Jempol ditahan 1 detik = Like; mengalahkan gestur scroll yang kebetulan terbaca bersamaan
             if (prefs.likeEnabled) {
-                if (thumb?.onHand(result.timestampMs(), xs, ys) == true) gesture = GestureType.THUMBS_UP
+                if (thumb?.onHand(result.timestampMs(), hx, hy) == true) gesture = GestureType.THUMBS_UP
             } else {
                 thumb?.reset()
             }
@@ -274,6 +284,26 @@ class GestureService : LifecycleService() {
             checkThermal()
             if (gesture != null) onGesture(gesture)
         }
+    }
+
+    /** True bila semua landmark ada di dalam gambar (toleransi kecil di tepi). */
+    private fun fullyInFrame(xs: FloatArray, ys: FloatArray): Boolean {
+        for (i in 0 until 21) {
+            if (xs[i] < -0.02f || xs[i] > 1.02f || ys[i] < -0.02f || ys[i] > 1.02f) return false
+        }
+        return true
+    }
+
+    private fun noiseScaleFor(luma: Float): Float = when {
+        luma < LightNormalizer.DARK_MEAN -> 1.3f
+        luma > LightNormalizer.BRIGHT_MEAN -> 1.15f
+        else -> 1f
+    }
+
+    private fun lightLabel(luma: Float): String = when {
+        luma < LightNormalizer.DARK_MEAN -> "gelap"
+        luma > LightNormalizer.BRIGHT_MEAN -> "terang"
+        else -> "normal"
     }
 
     /** Mulai kalibrasi ukuran tangan (thread utama). */
@@ -535,7 +565,8 @@ class GestureService : LifecycleService() {
         } else {
             "like: nonaktif"
         }
-        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$likeText\n$homeText • ${silentStatus()}\n$calibText"
+        val lightText = "cahaya: ${lightLabel(detector?.lightLevel ?: 128f)}"
+        val text = "$cameraText • $handText • fps: $fpsValue • $lightText\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$likeText\n$homeText • ${silentStatus()}\n$calibText"
         diag = text
         onChange?.invoke()
         try {

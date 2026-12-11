@@ -18,25 +18,25 @@ enum class GestureType {
  */
 data class GestureConfig(
     /** Jarak gerak telapak minimum ke BAWAH (video sebelumnya), relatif terhadap tinggi gambar (0..1). */
-    val moveThreshold: Float = 0.07f,
-    /** Jarak gerak telapak minimum ke ATAS (video berikutnya). Sengaja lebih kecil agar lebih sensitif. */
-    val moveThresholdUp: Float = 0.035f,
+    val moveThreshold: Float = 0.10f,
+    /** Jarak gerak telapak minimum ke ATAS (video berikutnya). Sedikit lebih kecil dari ambang turun. */
+    val moveThresholdUp: Float = 0.06f,
     /** Gerakan harus berlangsung minimal selama ini (ms). */
-    val holdMs: Long = 40L,
+    val holdMs: Long = 90L,
     /** Jendela waktu untuk membandingkan posisi awal dan sekarang (ms). */
-    val windowMs: Long = 500L,
+    val windowMs: Long = 600L,
     /** Ambang keyakinan deteksi tangan (0..1), diteruskan ke MediaPipe. */
-    val minConfidence: Float = 0.5f,
+    val minConfidence: Float = 0.6f,
     /** Jumlah frame berturut-turut agar gestur dianggap sah. */
-    val minStableFrames: Int = 2,
+    val minStableFrames: Int = 3,
     /** Jeda setelah gestur sah, supaya gerakan kembali tidak terhitung (ms). */
-    val cooldownMs: Long = 700L,
+    val cooldownMs: Long = 900L,
     /** Target frame per detik untuk analisis kamera. */
     val targetFps: Int = 40,
-    /** Frame stabil agar pose satu jari sah. */
-    val poseFrames: Int = 3,
+    /** Pose satu jari harus stabil selama ini agar sah (ms). Berbasis waktu, jadi sama di terang maupun redup. */
+    val poseStableMs: Long = 180L,
     /** Jeda setelah pose satu jari memicu (ms). */
-    val poseCooldownMs: Long = 600L,
+    val poseCooldownMs: Long = 800L,
     /** Gestur ayun telapak aktif. */
     val enablePalm: Boolean = true,
     /** Gestur telunjuk ke atas/bawah aktif. */

@@ -21,6 +21,8 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
     private var holdStartMs = 0L // 0 = belum menahan
     private var lastPoseMs = 0L
     private var armed = true
+    private var anchorX = 0f
+    private var anchorY = 0f
 
     /** Mengembalikan true tepat saat tahanan mencapai batas waktu. */
     fun onHand(tMs: Long, xs: FloatArray, ys: FloatArray): Boolean {
@@ -29,7 +31,19 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
             return false
         }
         lastPoseMs = tMs
-        if (holdStartMs == 0L) holdStartMs = tMs
+        val cx = (xs[0] + xs[5] + xs[9] + xs[13] + xs[17]) / 5f
+        val cy = (ys[0] + ys[5] + ys[9] + ys[13] + ys[17]) / 5f
+        if (holdStartMs == 0L) {
+            holdStartMs = tMs
+            anchorX = cx
+            anchorY = cy
+        } else if (dist(cx, cy, anchorX, anchorY) > MOVE_LIMIT * dist(xs, ys, 0, 9)) {
+            // Tangan bergerak jauh: bukan tahanan, hitung ulang dari sini
+            holdStartMs = tMs
+            anchorX = cx
+            anchorY = cy
+            return false
+        }
         if (armed && tMs - holdStartMs >= config.likeHoldMs) {
             armed = false
             return true
@@ -67,7 +81,7 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
         for (i in FINGERS) {
             val tip = dist(xs, ys, 0, i)
             val pip = dist(xs, ys, 0, i - 2)
-            if (tip >= pip * 1.05f) return false
+            if (tip >= pip * 1.0f) return false
         }
 
         // Jempol cukup panjang terlihat (tidak terlipat ke telapak)
@@ -85,19 +99,24 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
         return ys[4] < highestFinger - margin
     }
 
-    private fun dist(xs: FloatArray, ys: FloatArray, a: Int, b: Int): Float {
-        val dx = (xs[a] - xs[b]) * ASPECT
-        val dy = ys[a] - ys[b]
+    private fun dist(xs: FloatArray, ys: FloatArray, a: Int, b: Int): Float =
+        dist(xs[a], ys[a], xs[b], ys[b])
+
+    private fun dist(ax: Float, ay: Float, bx: Float, by: Float): Float {
+        val dx = (ax - bx) * ASPECT
+        val dy = ay - by
         return sqrt(dx * dx + dy * dy)
     }
 
     private companion object {
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.2f
-        const val THUMB_MIN_RATIO = 0.45f
-        const val ABOVE_MARGIN = 0.1f
+        const val VERTICAL_DOMINANCE = 1.5f
+        const val THUMB_MIN_RATIO = 0.6f
+        const val ABOVE_MARGIN = 0.15f
+        /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
+        const val MOVE_LIMIT = 0.5f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */
-        const val DROPOUT_MS = 250L
+        const val DROPOUT_MS = 300L
         /** Pose harus hilang selama ini sebelum boleh memberi Like lagi (ms). */
         const val REARM_MS = 600L
 

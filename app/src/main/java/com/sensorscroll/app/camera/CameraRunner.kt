@@ -1,6 +1,8 @@
 package com.sensorscroll.app.camera
 
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CaptureRequest
 import android.util.Range
 import androidx.camera.camera2.interop.Camera2Interop
@@ -62,9 +64,11 @@ class CameraRunner(
                     .setResolutionSelector(resolutionSelector)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                // Minta 30 fps tetap: kamera depan sering turun ke 15 fps saat cahaya redup
+                // Rentang fps (mis. 15-30): di ruangan gelap kamera boleh menurunkan fps agar
+                // eksposur lebih panjang dan gambar tidak gelap/berisik. Fps tetap 30 hanya
+                // sebagai cadangan bila perangkat tidak melaporkan rentangnya.
                 Camera2Interop.Extender(analysisBuilder)
-                    .setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(30, 30))
+                    .setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, pickFpsRange())
                 val analysis = analysisBuilder.build()
 
                 analysis.setAnalyzer(executor) { proxy ->
@@ -87,6 +91,25 @@ class CameraRunner(
                 onError(e.message ?: "gagal membuka kamera")
             }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    /** Pilih rentang fps kamera depan 15..30 bila ada; selain itu 30 tetap. */
+    private fun pickFpsRange(): Range<Int> {
+        val fallback = Range(30, 30)
+        return try {
+            val cm = context.getSystemService(CameraManager::class.java) ?: return fallback
+            val id = cm.cameraIdList.firstOrNull {
+                cm.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) ==
+                    CameraCharacteristics.LENS_FACING_FRONT
+            } ?: return fallback
+            val ranges = cm.getCameraCharacteristics(id)
+                .get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES) ?: return fallback
+            ranges.filter { it.upper in 24..30 && it.lower >= 15 }
+                .sortedWith(compareBy<Range<Int>>({ it.lower }, { -it.upper }))
+                .firstOrNull() ?: fallback
+        } catch (e: Exception) {
+            fallback
+        }
     }
 
     fun stop() {

@@ -99,6 +99,9 @@ class OpenPalmHoldRecognizer(@Volatile var config: GestureConfig) {
         val palm = dist(xs, ys, 0, 9)
         if (palm < MIN_PALM) return false
 
+        // Telapak menghadap kamera (tidak dilihat dari samping): lebar telapak sebanding panjangnya
+        if (dist(xs, ys, 5, 17) < FACING_RATIO * palm) return false
+
         // Empat jari lurus: ujung jauh dari pergelangan dibanding sendi tengah dan pangkal jari
         for (tip in FINGERS) {
             val dTip = dist(xs, ys, 0, tip)
@@ -122,12 +125,13 @@ class OpenPalmHoldRecognizer(@Volatile var config: GestureConfig) {
     private companion object {
         const val ASPECT = 0.75f
         const val MIN_PALM = 0.02f
-        const val PIP_RATIO = 1.12f
-        const val MCP_RATIO = 1.45f
-        const val THUMB_OUT_RATIO = 0.5f
+        const val PIP_RATIO = 1.15f
+        const val MCP_RATIO = 1.5f
+        const val THUMB_OUT_RATIO = 0.6f
+        const val FACING_RATIO = 0.55f
 
         /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
-        const val MOVE_LIMIT = 0.35f
+        const val MOVE_LIMIT = 0.25f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */
         const val DROPOUT_MS = 250L
         /** Pose harus hilang selama ini sebelum boleh memicu lagi (ms). */
