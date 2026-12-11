@@ -85,10 +85,10 @@ Hasil Fase 1 (11 Des 2026): gestur NAIK/TURUN terbaca dengan benar di Galaxy A36
 
 ### Mengaktifkan aksesibilitas (APK dari luar Play Store)
 
-1. Pasang APK versi 0.2.0, buka SensorScroll sekali, lalu tutup.
-2. Pengaturan → Aplikasi → SensorScroll → titik tiga ⋮ (kanan atas) → **Izinkan setelan terbatas**. Menu ini baru muncul setelah langkah 3 dicoba sekali dan diblokir.
-3. Pengaturan → Aksesibilitas → **Aplikasi terinstal** → **SensorScroll – Swipe tangan** → nyalakan → Izinkan.
-4. Pengaturan → Aplikasi → SensorScroll → Baterai → **Tidak dibatasi**.
+1. Pasang APK versi 0.2.1 (ikon baru: dua panah dengan cincin sensor), buka SensorScroll.
+2. Ketuk **Aktifkan Aksesibilitas**. Jika "SensorScroll – Swipe tangan" abu-abu/diblokir, kembali ke aplikasi, ketuk **Setelan terbatas** (membuka Info aplikasi) → ⋮ kanan atas → **Izinkan setelan terbatas**. Menu ⋮ itu baru muncul setelah Android pernah memblokir.
+3. Ketuk **Aktifkan Aksesibilitas** lagi → nyalakan layanan → Izinkan. Kembali ke SensorScroll: muncul "Aksesibilitas aktif ✓".
+4. Ketuk **Baterai** → SensorScroll → Tidak dibatasi. Status "Baterai: tidak dibatasi ✓" tampil di layar utama.
 
 ### Skenario
 

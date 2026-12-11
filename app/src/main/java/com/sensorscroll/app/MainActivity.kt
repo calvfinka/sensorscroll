@@ -1,6 +1,7 @@
 package com.sensorscroll.app
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.BatteryManager
@@ -10,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,6 +65,8 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var maxThermal = 0
     @Volatile private var lastThermalCheckMs = 0L
 
+    private var accessWasConnected = false
+
     private val clearGestureText = Runnable { binding.gestureText.text = "" }
 
     private val cameraPermission =
@@ -94,6 +98,8 @@ class MainActivity : AppCompatActivity() {
             updateStats()
         }
         binding.swipeTestButton.setOnClickListener { onSwipeTestClicked() }
+        binding.restrictedButton.setOnClickListener { openAppInfo() }
+        binding.batteryButton.setOnClickListener { openBatterySettings() }
 
         setStatus("Siap. Ketuk Mulai, lalu gerakkan telapak tangan ke atas atau ke bawah.")
         updateButtons()
@@ -102,7 +108,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val wasConnected = accessWasConnected
         updateAccessibilityUi()
+        // Pengguna baru saja menyalakan layanan lalu kembali ke aplikasi
+        if (!wasConnected && accessWasConnected) {
+            Toast.makeText(this, "Aksesibilitas aktif ✓", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onStop() {
@@ -260,22 +271,67 @@ class MainActivity : AppCompatActivity() {
         moveTaskToBack(true)
     }
 
+    /** Membuka setelan Aksesibilitas; di sebagian HP, layanan SensorScroll langsung disorot. */
     private fun openAccessibilitySettings() {
+        val component = ComponentName(this, ScrollAccessibilityService::class.java).flattenToString()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            putExtra(EXTRA_FRAGMENT_ARG_KEY, component)
+            putExtra(EXTRA_SHOW_FRAGMENT_ARGS, Bundle().apply { putString(EXTRA_FRAGMENT_ARG_KEY, component) })
+        }
         try {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            startActivity(intent)
         } catch (e: Exception) {
             Toast.makeText(this, "Buka Pengaturan → Aksesibilitas secara manual", Toast.LENGTH_LONG).show()
         }
     }
 
+    /** Halaman Info aplikasi; di sinilah menu ⋮ → "Izinkan setelan terbatas" berada. */
+    private fun openAppInfo() {
+        Toast.makeText(
+            this,
+            "Ketuk ⋮ di kanan atas → Izinkan setelan terbatas",
+            Toast.LENGTH_LONG
+        ).show()
+        try {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            )
+        } catch (e: Exception) {
+            Toast.makeText(this, "Buka Pengaturan → Aplikasi → SensorScroll", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Daftar pengecualian baterai, agar sistem tidak mematikan layanan di latar belakang. */
+    private fun openBatterySettings() {
+        Toast.makeText(
+            this,
+            "Cari SensorScroll → pilih Tidak dibatasi / Jangan optimalkan",
+            Toast.LENGTH_LONG
+        ).show()
+        try {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (e: Exception) {
+            openAppInfo()
+        }
+    }
+
+    private fun isBatteryUnrestricted(): Boolean {
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
     private fun updateAccessibilityUi() {
         val connected = ScrollAccessibilityService.instance != null
         val enabled = ScrollAccessibilityService.isEnabledInSettings(this)
+        accessWasConnected = connected
         binding.accessText.text = when {
             connected -> "Aksesibilitas: aktif ✓"
-            enabled -> "Aksesibilitas: aktif di setelan tapi belum tersambung. Matikan lalu nyalakan lagi."
-            else -> "Aksesibilitas: belum aktif. Ketuk tombol di bawah untuk membuka setelan."
+            enabled -> "Aksesibilitas: dinyalakan tapi belum tersambung. Matikan lalu nyalakan lagi."
+            else -> "Aksesibilitas: belum aktif. Ketuk tombol di bawah. Jika dikunci/abu-abu, ketuk \"Setelan terbatas\" dulu."
         }
+        binding.batteryText.text =
+            if (isBatteryUnrestricted()) "Baterai: tidak dibatasi ✓"
+            else "Baterai: masih dioptimalkan. Ketuk \"Baterai\" agar layanan tidak dimatikan sistem."
         binding.swipeTestButton.text =
             if (connected) "Uji swipe (mulai 5 detik lagi)" else "Aktifkan Aksesibilitas"
     }
@@ -410,5 +466,7 @@ class MainActivity : AppCompatActivity() {
         const val THERMAL_STOP_LEVEL = 3 // THERMAL_STATUS_SEVERE
         const val THERMAL_CHECK_INTERVAL_MS = 3000L
         const val GESTURE_TEXT_MS = 800L
+        const val EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
+        const val EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
     }
 }

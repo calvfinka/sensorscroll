@@ -76,3 +76,9 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - **Alasan:** cukup untuk pindah video di semua aplikasi tanpa API/login sosmed; izin seminimal mungkin demi privasi dan peluang lolos Play Store nanti.
 - **Urutan Fase 2:** (1) Accessibility + tombol "Uji swipe" tanpa kamera → (2) foreground service kamera → (3) tombol melayang. Tiap bagian di-build dan diuji dulu.
 - **Status:** ✅ Kode ditulis 11 Des 2026, belum dikompilasi
+
+## D-014 — Kemudahan pengaktifan + ikon (v0.2.1)
+- **Keputusan:** layar utama menampilkan status aksesibilitas dan baterai, tombol "Setelan terbatas" (Info aplikasi) dan "Baterai" (daftar pengecualian optimasi baterai), serta membuka setelan Aksesibilitas dengan sorotan ke layanan SensorScroll (bekerja di sebagian HP, aman jika tidak). Notifikasi singkat saat layanan baru tersambung.
+- **Batas:** Android tidak mengizinkan aplikasi menyalakan aksesibilitas sendiri atau "mengunci" izinnya; pengguna tetap menyalakan manual sekali. Setelah itu layanan tetap aktif selama tidak dimatikan pengguna/sistem (pengecualian baterai membantu).
+- **Ikon:** adaptive icon vektor buatan sendiri (dua panah + cincin sensor), termasuk versi monokrom untuk ikon bertema Android 13+. Tanpa aset eksternal.
+- **Status:** ✅ Kode ditulis 11 Des 2026, belum dikompilasi

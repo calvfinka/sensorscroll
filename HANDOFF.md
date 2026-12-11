@@ -35,6 +35,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] Build di GitHub Actions berhasil (setelah checkout manual SHA-256, D-012)
 - [x] Prototipe Fase 1 diuji di Galaxy A36 5G: gestur NAIK/TURUN terbaca benar
 - [x] Fase 2 disetujui pemilik; kode bagian 1 ditulis (Accessibility Service + tombol "Uji swipe", v0.2.0) — belum dikompilasi
+- [x] v0.2.1 (11 Des 2026): ikon aplikasi + kemudahan pengaktifan (status aksesibilitas/baterai, tombol Setelan terbatas & Baterai) — D-014, belum dikompilasi
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: foreground service kamera (gestur → swipe saat aplikasi lain terbuka)
 - [ ] Fase 2 bagian 3: tombol melayang on/off
@@ -81,7 +82,7 @@ Rincian lengkap ada di `README.md`.
 ## 8. Langkah berikutnya (urut)
 
 1. Pemilik menimpa file di repo dengan isi zip terbaru, lalu `git push` → tunggu Build APK hijau. Jika merah, minta ± 30 baris terakhir log.
-2. Pasang APK 0.2.0, aktifkan aksesibilitas sesuai `docs/TESTING.md` bagian G (termasuk "Izinkan setelan terbatas").
+2. Pasang APK 0.2.1, aktifkan aksesibilitas sesuai `docs/TESTING.md` bagian G (termasuk "Izinkan setelan terbatas").
 3. Uji skenario 11–14 di TikTok, Reels, Shorts, X.
 4. Jika swipe berhasil → konfirmasi pemilik → tulis Fase 2 bagian 2 (foreground service kamera + gestur memicu swipe).
 
@@ -117,3 +118,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Pemilik menyetujui; kode Fase 1 ditulis (proyek Android Kotlin + CameraX + MediaPipe + Room + workflow build APK), docs/TESTING.md dibuat. Belum dikompilasi/diuji. |
 | 2026-12-11 | Log run #4 dianalisis: penyebab gagal = repo SHA-256 vs actions/checkout (SHA-1). Workflow diganti checkout manual (zip v3). Menunggu hasil build berikutnya. |
 | 2026-12-11 | Build hijau, Fase 1 lolos uji di A36. Fase 2 bagian 1 ditulis: ScrollAccessibilityService + tombol "Uji swipe" (v0.2.0), D-013, TESTING bagian G. Belum dikompilasi. |
+| 2026-12-11 | Pemilik minta pengaktifan aksesibilitas lebih mudah + ikon app: v0.2.1, D-014, TESTING G diperbarui. Belum dikompilasi; menunggu hasil uji. |

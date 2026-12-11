@@ -9,7 +9,8 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:minHeight="160dp">
 
         <androidx.camera.view.PreviewView
             android:id="@+id/previewView"
@@ -27,6 +28,10 @@
             android:textSize="56sp"
             android:textStyle="bold" />
     </FrameLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -87,12 +92,20 @@
             android:layout_marginTop="8dp"
             android:text="Tandai salah trigger" />
 
-        <!-- Fase 2 bagian 1: uji swipe lewat Accessibility Service -->
+        <!-- Pengaturan akses: aksesibilitas, setelan terbatas, baterai -->
         <TextView
             android:id="@+id/accessText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:textColor="#B0B4BA"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/batteryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:textColor="#B0B4BA"
             android:textSize="13sp" />
 
@@ -102,6 +115,33 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Uji swipe" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/restrictedButton"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Setelan terbatas"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/batteryButton"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="Baterai"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>
