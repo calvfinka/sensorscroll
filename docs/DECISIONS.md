@@ -1,0 +1,60 @@
+# DECISIONS — SensorScroll
+
+Letak di repo: `docs/DECISIONS.md`
+
+Catatan keputusan teknis. Format: konteks → keputusan → alasan → status.
+Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusnya.
+
+---
+
+## D-001 — Pemrosesan di perangkat
+- **Keputusan:** Semua pemrosesan kamera dilakukan di HP, tanpa upload.
+- **Alasan:** Privasi, kepercayaan pengguna, lebih mudah lolos tinjauan Play Store, tidak butuh server.
+- **Status:** ✅ Diputuskan
+
+## D-002 — Distribusi awal lewat APK GitHub Releases
+- **Keputusan:** Rilis awal berupa APK di GitHub Releases; Play Store menyusul setelah stabil.
+- **Alasan:** Lebih cepat, tidak terhambat peninjauan Accessibility Service di awal.
+- **Status:** ✅ Diputuskan
+
+## D-003 — Mulai dari gestur tangan, mata menyusul
+- **Keputusan:** Fase 1 hanya gestur tangan. Kedipan/kepala di Fase 3.
+- **Alasan:** Deteksi tangan lebih mudah dan lebih akurat; arah pandang presisi di HP biasa terbatas.
+- **Status:** ✅ Diputuskan
+
+## D-004 — Build lewat GitHub Actions
+- **Keputusan:** APK dibangun otomatis di GitHub Actions, bukan di HP.
+- **Alasan:** Pemilik bekerja dari HP; tidak perlu laptop kuat.
+- **Status:** ✅ Diputuskan
+
+## D-005 — Kotlin native vs Flutter
+- **Opsi A (Kotlin native):** akses Accessibility Service, CameraX, dan foreground service lebih langsung dan stabil; dokumentasi MediaPipe Android lengkap.
+- **Opsi B (Flutter):** satu basis kode, cepat untuk UI; namun kamera real-time, MediaPipe, dan layanan aksesibilitas tetap butuh kode native lewat platform channel, sehingga kompleksitas bertambah.
+- **Rekomendasi Claude:** Kotlin native.
+- **Keputusan pemilik (11 Des 2026):** Kotlin native.
+- **Status:** ✅ Diputuskan
+
+## D-006 — Target pengguna awal: pribadi atau publik
+- **Konteks:** Menentukan seberapa cepat urusan kebijakan privasi, Play Store, dan dukungan pengguna harus disiapkan.
+- **Keputusan pemilik (11 Des 2026):** Pemakaian pribadi dulu, dipasang di Galaxy A36 5G milik pemilik. Rilis publik dan Play Store ditunda sampai prototipe stabil.
+- **Dampak:** Repo dibuat **private**; kebijakan privasi publik, deklarasi Play Store, dan dukungan pengguna lain belum diurus sekarang.
+- **Status:** ✅ Diputuskan
+
+## D-007 — Domain
+- **Kandidat:** `sensorscroll.com` (promo Rp163.000 tahun pertama, lalu Rp225.000/tahun) dan `sensorscroll.id` (Rp219.000/tahun).
+- **Catatan:** TLD murah di tahun pertama (`.online`, `.site`, `.store`, `.xyz`, `.sbs`) mahal saat perpanjang; dihindari. Harga dilihat dari tangkapan layar pemilik dan bisa berubah.
+- **Status:** ⏳ Belum dibeli
+
+## D-008 — Lisensi repo
+- **Status:** ⏳ Belum diputuskan (putuskan sebelum rilis publik)
+
+## D-009 — Penyimpanan data: lokal saja (Room + DataStore)
+- **Keputusan:** Data disimpan di HP memakai Room (SQLite) untuk data berstruktur dan DataStore untuk pengaturan. Tidak ada database server, akun, atau sinkronisasi cloud.
+- **Alasan:** Sejalan dengan D-001 (on-device) dan D-006 (pribadi dulu); lebih sederhana, privat, dan tanpa biaya server.
+- **Rincian:** `docs/DATA_MODEL.md` dan `docs/schema.sql`.
+- **Status:** ✅ Diputuskan
+
+## D-010 — Tidak menyimpan gambar, video, atau landmark
+- **Keputusan:** Hanya angka ringkasan (confidence, hitungan, ambang kalibrasi) yang boleh disimpan. Log event rinci default mati dan otomatis dibersihkan.
+- **Alasan:** Privasi dan kepercayaan; mengurangi risiko jika HP hilang atau aplikasi dirilis nanti.
+- **Status:** ✅ Diputuskan

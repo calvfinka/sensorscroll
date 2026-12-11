@@ -24,9 +24,12 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] Diskusi kelayakan selesai
 - [x] Rencana fase disusun
 - [x] README.md dan HANDOFF.md dibuat
-- [x] Draf docs/ARCHITECTURE.md, docs/PERMISSIONS.md, docs/DECISIONS.md dibuat (asumsi sementara: Kotlin)
+- [x] Draf docs/ARCHITECTURE.md, docs/PERMISSIONS.md, docs/DECISIONS.md dibuat dan sudah disesuaikan dengan keputusan Kotlin + pribadi dulu
 - [ ] Repo GitHub dibuat
-- [ ] Keputusan teknologi (Kotlin vs Flutter)
+- [x] Keputusan teknologi: Kotlin native
+- [x] Keputusan target: pemakaian pribadi dulu (Galaxy A36 5G)
+- [x] Draf struktur data & database lokal: `docs/DATA_MODEL.md` dan `docs/schema.sql` (Room + DataStore, tanpa server)
+- [x] `.gitignore` Android disiapkan; semua file dikemas di `sensorscroll-repo.zip`
 - [ ] Domain dibeli
 - [ ] Fase 1 dimulai
 
@@ -47,11 +50,13 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - Distribusi awal lewat APK di GitHub Releases, Play Store belakangan.
 - Build otomatis memakai GitHub Actions.
 - Mulai dari prototipe gestur tangan saja, mata menyusul.
+- **Teknologi: Kotlin native** (diputuskan pemilik, 11 Des 2026).
+- **Target: pemakaian pribadi dulu** di Galaxy A36 5G; repo private; rilis publik/Play Store ditunda.
 
 ## 6. Keputusan yang MASIH TERBUKA
 
-1. **Kotlin native atau Flutter?** (Claude merekomendasikan Kotlin native karena Accessibility Service dan kamera lebih stabil; pemilik belum memilih.)
-2. **Pemakaian pribadi dulu atau langsung rilis publik?** (belum dijawab)
+1. ~~Kotlin atau Flutter~~ → **sudah diputuskan: Kotlin native.**
+2. ~~Pribadi atau publik~~ → **sudah diputuskan: pribadi dulu.**
 3. **Domain:** kandidat `sensorscroll.com` (promo Rp163.000 tahun pertama, lalu Rp225.000/tahun) dan `sensorscroll.id` (Rp219.000/tahun). TLD murah di tahun pertama seperti `.online`, `.site`, `.store`, `.xyz`, `.sbs` mahal saat perpanjang; dihindari. Belum dibeli.
 4. **Lisensi** repo.
 
@@ -70,7 +75,7 @@ Rincian lengkap ada di `README.md`.
 ## 8. Langkah berikutnya (urut)
 
 1. Pemilik membuat repo GitHub `sensorscroll` dan mengunggah README.md + HANDOFF.md.
-2. Pemilik menjawab keputusan terbuka (Kotlin/Flutter, pribadi/publik).
+2. ~~Keputusan terbuka~~ → selesai (Kotlin native, pribadi dulu).
 3. Pemilik memasukkan ARCHITECTURE.md, PERMISSIONS.md, DECISIONS.md ke folder `docs/` (sudah dibuat, tinggal diunggah).
 4. Setelah pemilik bilang siap: buat kerangka proyek Fase 1 + workflow GitHub Actions untuk build APK.
 5. Uji prototipe gestur di Galaxy A36 5G, catat di `docs/TESTING.md`.
@@ -102,3 +107,5 @@ sebelum aku bilang siap.
 |---------|-----------|
 | 2026-12-11 | Diskusi kelayakan, rencana 4 fase, pembuatan README.md & HANDOFF.md. Belum ada kode. |
 | 2026-12-11 | Membuat draf ARCHITECTURE.md, PERMISSIONS.md, DECISIONS.md (asumsi Kotlin sementara). Belum ada kode. |
+| 2026-12-11 | Pemilik memutuskan Kotlin native + pemakaian pribadi dulu. Semua docs diperbarui. Berikutnya: pemilik membuat repo private dan mengunggah file. Belum ada kode. |
+| 2026-12-11 | Membuat DATA_MODEL.md + schema.sql (Room/DataStore, lokal saja), .gitignore, keputusan D-009 & D-010, dan zip repo lengkap. Belum ada kode. |
