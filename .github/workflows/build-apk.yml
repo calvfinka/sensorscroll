@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK Debug
 
 on:
   push:
@@ -62,9 +62,14 @@ jobs:
       - name: Build APK debug
         run: gradle assembleDebug --stacktrace
 
-      - name: Unggah APK
+      - name: Beri nama file yang jelas
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/SensorScroll-debug.apk
+
+      - name: Unggah APK debug
         uses: actions/upload-artifact@v4
         with:
-          name: sensorscroll-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: SensorScroll-debug
+          path: dist/SensorScroll-debug.apk
           if-no-files-found: error

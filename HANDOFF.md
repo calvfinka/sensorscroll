@@ -3,7 +3,7 @@
 Dokumen serah-terima agar sesi Claude baru bisa langsung melanjutkan tanpa mengulang dari nol.
 **Perbarui file ini di akhir setiap sesi.**
 
-Terakhir diperbarui: 11 Desember 2026 (v0.4.0)
+Terakhir diperbarui: 11 Desember 2026 (v0.4.1)
 
 ---
 
@@ -43,6 +43,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] v0.3.2 diuji (11 Des 2026): bagus (42/42 swipe, 15–16 fps) tetapi masih kurang responsif/sensitif; pemilik minta gestur satu jari
 - [x] v0.3.3 (11 Des 2026): gestur telunjuk atas/bawah, sensitivitas naik, kamera 30 fps 320x240 (D-017) — belum dikompilasi/diuji
 - [x] v0.4.0 (11 Des 2026): Tahap 1 — kalibrasi otomatis ukuran tangan, ambang gerak ikut jarak HP (D-018, TESTING L) — belum dikompilasi/diuji
+- [x] v0.4.1 (12 Des 2026): APK release signed (D-019): signing via GitHub Secrets, workflow build-release.yml, panduan docs/RELEASE_SIGNING.md — belum dijalankan; pemilik perlu membuat keystore & mengisi 4 secret
 - [ ] Tahap 2 (diminta pemilik, dikerjakan bertahap): onboarding 3 langkah (Kamera → Aksesibilitas langsung ke halaman yang benar + penjelasan sederhana → Pilih mode & tes), tombol besar "AKTIFKAN SEKARANG" bila izin belum ON
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
@@ -134,3 +135,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Uji v0.3.1: swipe jalan, tapi lambat/kurang akurat. Dibuat v0.3.2 (D-016, TESTING J): ambang lebih longgar, 20 fps, penghalusan, filter vertikal, rotasi di MediaPipe. Belum dikompilasi. |
 | 2026-12-11 | Uji v0.3.2 bagus tapi kurang responsif; minta gestur satu jari. v0.3.3: FingerPoseRecognizer, ambang lebih sensitif, 30 fps 320x240 (D-017, TESTING K). Belum dikompilasi. |
 | 2026-12-11 | Sesi kena limit saat membuat kalibrasi + onboarding; kode tidak sampai tersimpan. Dikerjakan ulang bertahap: Tahap 1 selesai (v0.4.0: HandSizeCalibrator, AppPrefs, GestureConfig.scaled, kalibrasi di GestureService, D-018, TESTING L). Tahap 2 (onboarding) menunggu. Belum dikompilasi. |
+| 2026-12-12 | Pemilik minta APK signed release: signingConfig dari env, build-release.yml, RELEASE_SIGNING.md, nama file jelas (debug vs signed), D-019. Belum dijalankan. |

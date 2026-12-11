@@ -52,7 +52,8 @@ sensorscroll/
 │
 └── .github/
     └── workflows/
-        └── build-apk.yml      # Build APK otomatis via GitHub Actions
+        ├── build-apk.yml      # Build APK debug via GitHub Actions
+        └── build-release.yml  # Build APK release signed (butuh GitHub Secrets, lihat docs/RELEASE_SIGNING.md)
 ```
 
 Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `app/` sudah berisi kode Fase 1; folder `web/` belum dibuat.
@@ -129,8 +130,8 @@ Prinsip: setiap izin dijelaskan sebelum diminta, dan aplikasi tetap berguna seba
 APK dibangun otomatis oleh GitHub Actions (tidak perlu laptop):
 
 1. `git push` ke cabang `main` (atau tab **Actions** → **Build APK** → **Run workflow**).
-2. Setelah hijau, buka run tersebut → **Artifacts** → unduh `sensorscroll-debug-apk` (zip).
-3. Ekstrak, lalu pasang `app-debug.apk` di Galaxy A36 5G (izinkan pemasangan dari sumber luar).
+2. Setelah hijau, buka run tersebut → **Artifacts** → unduh `SensorScroll-debug` (zip).
+3. Ekstrak, lalu pasang `SensorScroll-debug.apk` di Galaxy A36 5G (izinkan pemasangan dari sumber luar).
 4. Ikuti skenario uji di `docs/TESTING.md`.
 
 Model deteksi tangan (`hand_landmarker.task`) diunduh otomatis oleh workflow dan **tidak** disimpan di repo.

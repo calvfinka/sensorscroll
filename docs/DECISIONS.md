@@ -111,3 +111,10 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - Keputusan: (1) Tiap ketuk Mulai ada fase kalibrasi (maks 12 detik): layanan mengukur panjang telapak (landmark 0→9, satuan tinggi gambar, sumbu x diskalakan 0.75) dari 20 bacaan terakhir, memakai median bila cukup stabil (selisih persentil 20–80 ≤ 15%). (2) Faktor = ukuran / 0.20 (acuan), dibatasi 0.6–1.6; ambang naik dan turun dikalikan faktor. HP jauh → ambang lebih kecil, HP dekat → lebih besar. (3) Selama kalibrasi gestur belum aktif; selesai ditandai getar + pesan. (4) Bila tangan tidak terlihat sampai waktu habis: pakai hasil kalibrasi terakhir (disimpan di SharedPreferences via `AppPrefs`), atau ambang standar jika belum pernah. (5) Pose telunjuk memakai rasio sehingga tidak perlu diskalakan.
 - Catatan: ukuran acuan 0.20 adalah perkiraan; perlu disetel dari hasil uji (TESTING L). Kalibrasi hanya di awal; bila HP digeser jauh/dekat saat berjalan, Berhenti lalu Mulai untuk mengulang.
 - Status: belum dikompilasi/diuji.
+
+## D-019 — APK release signed lewat GitHub Secrets
+
+- Konteks: APK debug memicu peringatan saat pasang dan memakai kunci debug dari cache Actions.
+- Keputusan: (1) `signingConfigs.release` di `app/build.gradle.kts` membaca `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` dari environment; tidak ada kunci/password di repo. (2) `assembleRelease` gagal jelas bila variabel kosong (mencegah APK unsigned lolos). (3) Workflow baru `build-release.yml`: keystore dipulihkan dari secret `KEYSTORE_BASE64` ke folder sementara runner, dihapus setelah build, tanda tangan diverifikasi dengan `apksigner`, hasil bernama `SensorScroll-release-signed.apk`; debug kini `SensorScroll-debug.apk`. (4) R8/minify dimatikan, lint tidak menggagalkan build. (5) Tag `v*` melampirkan APK ke GitHub Releases.
+- Konsekuensi: kunci beda dari debug, jadi pemasangan pertama harus copot versi debug (izin Aksesibilitas diaktifkan ulang). Play Protect tetap bisa memperingatkan sideload; hanya Play Store yang menghilangkannya.
+- Status: belum dijalankan; menunggu secrets diisi pemilik.

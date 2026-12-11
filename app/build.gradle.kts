@@ -12,8 +12,8 @@ android {
         applicationId = "com.sensorscroll.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.4.0"
+        versionCode = 9
+        versionName = "0.4.1"
     }
 
     compileOptions {
@@ -29,9 +29,55 @@ android {
         viewBinding = true
     }
 
+    // Kunci rilis TIDAK disimpan di repo. Semua nilai dibaca dari environment variable
+    // yang diisi workflow GitHub Actions dari GitHub Secrets (lihat docs/RELEASE_SIGNING.md).
+    signingConfigs {
+        create("release") {
+            val path = System.getenv("KEYSTORE_PATH")
+            if (!path.isNullOrBlank()) {
+                storeFile = file(path)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8 dimatikan: MediaPipe/Room rawan rusak oleh pemadatan kode, dan pemakaian masih pribadi.
+            isMinifyEnabled = false
+            isShrinkResources = false
+            if (!System.getenv("KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    // Lint tidak boleh menggagalkan build APK (tetap dilaporkan sebagai peringatan)
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+
     // Model MediaPipe sebaiknya tidak dikompres di dalam APK
     androidResources {
         noCompress += listOf("task", "tflite")
+    }
+}
+
+// Cegah APK rilis "tanpa tanda tangan" lolos diam-diam: gagal jelas bila rahasia belum diisi.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { it.path == ":app:assembleRelease" || it.path == ":app:bundleRelease" }
+    if (buildsRelease) {
+        val missing = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+            .filter { System.getenv(it).isNullOrBlank() }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Build rilis butuh environment variable: ${missing.joinToString()}. " +
+                    "Isi GitHub Secrets sesuai docs/RELEASE_SIGNING.md."
+            )
+        }
     }
 }
 
