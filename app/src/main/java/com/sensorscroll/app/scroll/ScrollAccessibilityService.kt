@@ -119,6 +119,16 @@ class ScrollAccessibilityService : AccessibilityService() {
     }
 
 
+    /**
+     * Kembali ke layar Home (aplikasi yang terbuka hanya dikecilkan, tidak dimatikan).
+     * Mengembalikan true bila sistem menerima perintahnya.
+     */
+    fun goHome(): Boolean = try {
+        performGlobalAction(GLOBAL_ACTION_HOME)
+    } catch (e: Exception) {
+        false
+    }
+
     /** Aplikasi terakhir yang membuka jendela (bukan keyboard/status bar). Thread utama saja. */
     @Volatile
     var foregroundPackage: String? = null

@@ -3,6 +3,7 @@ package com.sensorscroll.app
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
+import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.net.Uri
@@ -114,6 +115,18 @@ class MainActivity : AppCompatActivity() {
         b.likeSwitch.isChecked = prefs.likeEnabled
         b.likeSwitch.setOnCheckedChangeListener { _, on -> prefs.likeEnabled = on }
 
+        // Tombol on/off Home: dibaca layanan langsung, berlaku seketika
+        b.homeSwitch.isChecked = prefs.homeEnabled
+        b.homeSwitch.setOnCheckedChangeListener { _, on -> prefs.homeEnabled = on }
+
+        // Tombol on/off Jangan Ganggu: layanan memeriksanya tiap ±1,5 detik
+        b.silentSwitch.isChecked = prefs.silentEnabled
+        b.silentSwitch.setOnCheckedChangeListener { _, on ->
+            prefs.silentEnabled = on
+            render()
+        }
+        b.silentPermHint.setOnClickListener { openDndAccess() }
+
         b.installHelpButton.setOnClickListener { showInstallHelp() }
     }
 
@@ -141,6 +154,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun a11yEnabled() =
         a11yConnected() || ScrollAccessibilityService.isEnabledInSettings(this)
+
+    private fun dndGranted(): Boolean =
+        getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
 
     private fun batteryOk(): Boolean {
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -171,6 +187,32 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, "Buka Pengaturan → Aksesibilitas", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun openDndAccess() {
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Buka Pengaturan → Notifikasi → Jangan ganggu → Izin aplikasi", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Ditawarkan SEKALI saja, saat pemasangan selesai dan fitur tengkurap menyala. */
+    private fun askDndOnce() {
+        prefs.dndAsked = true
+        if (isFinishing || isDestroyed) return
+        AlertDialog.Builder(this)
+            .setTitle("Izin Jangan Ganggu")
+            .setMessage(
+                "Supaya HP bisa masuk mode Jangan Ganggu sendiri saat ditengkurapkan, Android " +
+                    "meminta izin khusus.\n\n" +
+                    "Di layar berikutnya: pilih SensorScroll → Izinkan.\n\n" +
+                    "Izin ini hanya untuk menyalakan dan mematikan Jangan Ganggu. SensorScroll " +
+                    "tidak membaca notifikasi atau pesanmu. Pertanyaan ini hanya muncul sekali."
+            )
+            .setPositiveButton("Buka setelan") { _, _ -> openDndAccess() }
+            .setNegativeButton("Nanti", null)
+            .show()
     }
 
     private fun openAppInfo() {
@@ -264,6 +306,12 @@ class MainActivity : AppCompatActivity() {
 
         b.startCard.visibility = if (ready) View.VISIBLE else View.GONE
         if (ready) renderStart(running)
+
+        // Peringatan izin Jangan Ganggu hanya tampil bila fitur menyala tapi izin belum ada
+        val dndOk = dndGranted()
+        b.silentPermHint.visibility =
+            if (ready && prefs.silentEnabled && !dndOk) View.VISIBLE else View.GONE
+        if (ready && prefs.silentEnabled && !dndOk && !prefs.dndAsked) askDndOnce()
     }
 
     private fun bindStep(s: ItemStepBinding, done: Boolean, active: Boolean, state: String) {
@@ -285,7 +333,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderStart(running: Boolean) {
         val base = GestureService.message.ifEmpty {
-            "Ketuk Mulai, lalu buka TikTok / Reels / Shorts. Telunjuk untuk scroll, jempol 1 detik untuk Like."
+            "Ketuk Mulai, lalu buka TikTok / Reels / Shorts. Telunjuk untuk scroll, jempol 1 detik untuk Like, telapak ditahan 1,5 detik untuk Home."
         }
         val text =
             if (running && GestureService.diag.isNotEmpty()) "$base\n\n${GestureService.diag}" else base

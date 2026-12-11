@@ -55,6 +55,27 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_LIKE_ENABLED, value).apply()
         }
 
+    /** Telapak ditahan 1,5 detik = Home. Dibaca langsung oleh layanan, jadi berlaku seketika. */
+    var homeEnabled: Boolean
+        get() = sp.getBoolean(KEY_HOME_ENABLED, true)
+        set(value) {
+            sp.edit().putBoolean(KEY_HOME_ENABLED, value).apply()
+        }
+
+    /** HP tengkurap = Jangan Ganggu. Layanan memeriksanya tiap ±1,5 detik. */
+    var silentEnabled: Boolean
+        get() = sp.getBoolean(KEY_SILENT_ENABLED, true)
+        set(value) {
+            sp.edit().putBoolean(KEY_SILENT_ENABLED, value).apply()
+        }
+
+    /** True setelah izin Jangan Ganggu pernah ditawarkan otomatis (hanya sekali). */
+    var dndAsked: Boolean
+        get() = sp.getBoolean(KEY_DND_ASKED, false)
+        set(value) {
+            sp.edit().putBoolean(KEY_DND_ASKED, value).apply()
+        }
+
     fun saveCalibration(size: Float) {
         handSize = size
         calibratedAt = System.currentTimeMillis()
@@ -66,6 +87,9 @@ class AppPrefs(context: Context) {
         const val MODE_PALM = 2
 
         private const val KEY_LIKE_ENABLED = "like_enabled"
+        private const val KEY_HOME_ENABLED = "home_enabled"
+        private const val KEY_SILENT_ENABLED = "silent_enabled"
+        private const val KEY_DND_ASKED = "dnd_asked"
         private const val KEY_MODE = "gesture_mode"
         private const val KEY_AWAITING_A11Y = "awaiting_a11y"
         private const val FILE = "sensorscroll_prefs"

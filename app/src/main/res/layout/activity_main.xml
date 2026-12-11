@@ -119,6 +119,70 @@
                 android:text="Tunjukkan jempol ke atas (jari lain menekuk) selama 1 detik. TikTok / Reels: double tap tengah layar. YouTube Shorts: ketuk tombol Like. HP bergetar dua kali kalau Like terkirim."
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/divider" />
+
+            <!-- Pintasan: Home dengan telapak -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/homeSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="Telapak ditahan = Home ✋"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.15"
+                android:text="Tunjukkan telapak terbuka (5 jari) dan tahan diam 1,5 detik. HP kembali ke layar Home dan bergetar dua kali. Ada jeda 2 detik sebelum bisa dipakai lagi."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/divider" />
+
+            <!-- Pintasan: Jangan Ganggu saat HP tengkurap -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/silentSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="HP tengkurap = Jangan Ganggu 🔕"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.15"
+                android:text="Balik HP tengkurap (layar ke bawah, rebah) selama 1 detik: Jangan Ganggu menyala. Balik lagi ke posisi normal: Jangan Ganggu mati."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/silentPermHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:lineSpacingMultiplier="1.15"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:text="⚠ Izin Jangan Ganggu belum diberikan. Ketuk di sini untuk memberikannya."
+                android:textColor="@color/warn"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <include

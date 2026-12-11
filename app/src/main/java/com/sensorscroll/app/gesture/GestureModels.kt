@@ -6,7 +6,10 @@ enum class GestureType {
     PALM_MOVE_DOWN,
 
     /** Jempol ke atas ditahan [GestureConfig.likeHoldMs] → Like. */
-    THUMBS_UP
+    THUMBS_UP,
+
+    /** Telapak terbuka ditahan [GestureConfig.homeHoldMs] → kembali ke Home. */
+    PALM_HOLD
 }
 
 /**
@@ -39,7 +42,11 @@ data class GestureConfig(
     /** Gestur telunjuk ke atas/bawah aktif. */
     val enableFinger: Boolean = true,
     /** Jempol harus ditahan selama ini sebelum Like terkirim (ms). */
-    val likeHoldMs: Long = 1000L
+    val likeHoldMs: Long = 1000L,
+    /** Telapak terbuka harus ditahan diam selama ini sebelum Home (ms). */
+    val homeHoldMs: Long = 1500L,
+    /** Jeda setelah Home terpicu, sebelum tahanan berikutnya dihitung (ms). */
+    val homeCooldownMs: Long = 2000L
 ) {
     /**
      * Ambang gerak dikalikan [factor] hasil kalibrasi ukuran tangan (HandSize.factorFor).

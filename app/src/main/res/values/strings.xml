@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">SensorScroll</string>
     <string name="accessibility_label">SensorScroll</string>
-    <string name="accessibility_description">Izin ini dipakai untuk menggeser layar naik/turun dan mengetuk (Like) di TikTok, Reels, atau Shorts saat kamu memberi gestur tangan. SensorScroll hanya mengetahui nama aplikasi yang sedang terbuka, tidak membaca isi layar, tidak mengetik, dan tidak mengirim data ke mana pun.</string>
+    <string name="accessibility_description">Izin ini dipakai untuk menggeser layar naik/turun dan mengetuk (Like) di TikTok, Reels, atau Shorts, dan kembali ke layar Home, saat kamu memberi gestur tangan. SensorScroll hanya mengetahui nama aplikasi yang sedang terbuka, tidak membaca isi layar, tidak mengetik, dan tidak mengirim data ke mana pun.</string>
 </resources>

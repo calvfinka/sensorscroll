@@ -186,3 +186,32 @@ Penyetelan:
 - Like Shorts meleset: ubah `LIKE_BUTTON_X_PCT` / `LIKE_BUTTON_Y_PCT` di `ScrollAccessibilityService.kt` (default 93 / 48). Naikkan Y bila ketukan terlalu tinggi.
 - Aplikasi tidak dikenali: baca nama paket di baris `app:` pada diag (mis. TikTok versi lain) lalu tambahkan ke `DOUBLE_TAP_APPS` / `TAP_BUTTON_APPS`.
 - Jempol sulit terbaca: longgarkan `VERTICAL_DOMINANCE` (1.2 → 1.0) atau `THUMB_MIN_RATIO` (0.45 → 0.35) di `ThumbsUpRecognizer.kt`. Terlalu mudah salah trigger: sebaliknya, atau naikkan `likeHoldMs` di `GestureModels.kt`.
+
+## N. v0.5.2 — Telapak ditahan = Home, HP tengkurap = Jangan Ganggu
+
+Dua tombol baru di kartu Mulai: "Telapak ditahan = Home ✋" dan "HP tengkurap = Jangan Ganggu 🔕" (default nyala). Diag memuat baris `home: N • gagal: N • silent: <status>`.
+
+| # | Skenario | Diharapkan |
+|---|----------|------------|
+| 1 | Di TikTok/Chrome, telapak terbuka 5 jari ditahan diam 1,5 detik | Kembali ke Home, HP getar 2x, `home: 1` |
+| 2 | Tahan telapak 6 detik | Hanya 1 Home. Turunkan tangan ±1 detik, ulangi → Home lagi |
+| 3 | Telapak ditahan < 1,5 detik lalu diturunkan | Tidak ada Home |
+| 4 | Setelah Home, langsung tahan telapak lagi | Tidak memicu selama 2 detik pertama |
+| 5 | Ayun telapak naik/turun untuk scroll | Scroll seperti biasa, tidak jadi Home |
+| 6 | Telapak digoyang pelan saat ditahan | Hitungan mulai ulang; Home hanya bila diam 1,5 detik |
+| 7 | Mulai (kalibrasi dengan telapak terbuka) lalu tetap menahan telapak | Tidak langsung Home; harus diturunkan dulu |
+| 8 | Di layar SensorScroll sendiri, tahan telapak 1,5 detik | Teks "Terbaca: ✋ HOME (di layar ini hanya latihan)", tidak ada Home |
+| 9 | Matikan tombol Home saat layanan berjalan | Telapak tidak lagi memicu, diag `home: nonaktif` |
+| 10 | Pertama kali membuka app setelah pasang v0.5.2 | Dialog izin Jangan Ganggu muncul SEKALI; tutup dan buka app lagi → tidak muncul lagi, tapi teks peringatan kuning tampil sampai izin diberikan |
+| 11 | Beri izin, layar nyala, balik HP tengkurap di meja 1 detik | Jangan Ganggu menyala (ikon di status bar), diag `silent: AKTIF` |
+| 12 | Balik HP ke posisi normal | Jangan Ganggu mati, diag `silent: siap` |
+| 13 | Nyalakan Jangan Ganggu manual, balik tengkurap lalu normal | Jangan Ganggu manual TETAP menyala |
+| 14 | Kunci layar, taruh HP telentang, balik tengkurap, tunggu ± 5 detik | Jangan Ganggu menyala; catat berapa detik |
+| 15 | Angkat HP lagi (layar mati) | Jangan Ganggu mati; catat berapa detik |
+| 16 | Matikan tombol tengkurap saat sedang aktif | Jangan Ganggu dikembalikan, diag `silent: nonaktif` |
+| 17 | HP miring di tumpukan buku / di saku / dipegang tegak | Tidak menyalakan Jangan Ganggu |
+
+Penyetelan:
+- Home sulit terbaca: longgarkan `MCP_RATIO` (1,45 → 1,3), `PIP_RATIO` (1,12 → 1,05), atau `THUMB_OUT_RATIO` (0,5 → 0,35) di `OpenPalmHoldRecognizer.kt`. Terlalu mudah salah trigger: sebaliknya, atau naikkan `homeHoldMs` di `GestureModels.kt`.
+- Tengkurap terlalu sensitif/tidak terbaca: ubah `FACE_DOWN_Z` (−8,0) dan `FACE_UP_Z` (−5,0) di `FaceDownDetector.kt`.
+- Respons lambat saat layar mati atau baterai boros semalaman: ubah `SCREEN_OFF_BATCH_US` (2 detik) di `FaceDownDetector.kt`.
