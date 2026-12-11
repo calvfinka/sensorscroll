@@ -1,0 +1,75 @@
+name: Build APK Debug
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Repositori ini memakai format objek SHA-256, sedangkan actions/checkout
+      # membuat repositori SHA-1 (error: "mismatched algorithms"). Jadi ambil kode manual.
+      - name: Ambil kode (repositori SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin "${{ github.ref_name }}"
+          git checkout --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Pasang Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Kunci debug disimpan di cache agar APK baru bisa menimpa yang lama
+      # (tanpa copot pasang, sehingga izin aksesibilitas tidak hilang).
+      - name: Pakai ulang kunci debug
+        id: kunci
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
+      - name: Buat kunci debug (hanya jika belum ada)
+        if: steps.kunci.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Unduh model MediaPipe (deteksi tangan)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL --retry 3 -o app/src/main/assets/hand_landmarker.task \
+            https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+          ls -la app/src/main/assets
+
+      - name: Setujui lisensi Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Pasang Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK debug
+        run: gradle assembleDebug --stacktrace
+
+      - name: Beri nama file yang jelas
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/SensorScroll-debug.apk
+
+      - name: Unggah APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: SensorScroll-debug
+          path: dist/SensorScroll-debug.apk
+          if-no-files-found: error
