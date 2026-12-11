@@ -65,3 +65,8 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - **Antarmuka:** View klasik (XML + ViewBinding), bukan Jetpack Compose, agar lebih sedikit bagian yang bisa error pada prototipe.
 - **Catatan jujur:** versi dipilih dari pengetahuan Claude dan **belum diverifikasi** terhadap build nyata. Jika ada versi yang tidak ditemukan, ganti ke versi terdekat yang tersedia dan catat di sini.
 - **Status:** ✅ Diputuskan (perlu verifikasi saat build pertama)
+
+## D-012 — Repo memakai format SHA-256; checkout manual di workflow
+- **Temuan** (log GitHub Actions run #4, 11 Des 2026): `fatal: mismatched algorithms: client sha1; server sha256`. Repo `calvfinka/sensorscroll` memakai format objek SHA-256 (nomor commit 64 karakter), sedangkan `actions/checkout@v4` membuat repositori SHA-1 sehingga tidak cocok. Error "couldn't find remote ref" pada run #1–#3 adalah gejala yang sama.
+- **Keputusan:** langkah "Ambil kode" memakai perintah git manual (`git init --object-format=sha256`, `fetch --depth=1`, `checkout`) sebagai pengganti `actions/checkout`.
+- **Status:** ✅ Diterapkan (perlu verifikasi di build berikutnya)

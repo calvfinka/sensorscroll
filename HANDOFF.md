@@ -32,7 +32,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] `.gitignore` Android disiapkan; semua file dikemas di `sensorscroll-repo.zip`
 - [ ] Domain dibeli
 - [x] Kode Fase 1 ditulis (11 Des 2026): kamera, deteksi tangan, pengenal gestur, Room, workflow build APK
-- [ ] Build pertama di GitHub Actions berhasil
+- [ ] Build pertama di GitHub Actions berhasil (hambatan 11 Des: repo berformat SHA-256 membuat `actions/checkout` gagal; workflow diganti checkout manual, lihat DECISIONS D-012)
 - [ ] Prototipe diuji di Galaxy A36 5G
 
 **Kode Fase 1 sudah ditulis atas persetujuan pemilik (11 Des 2026), tetapi belum pernah dikompilasi atau dijalankan** (lingkungan Claude tidak punya jaringan dan Android SDK). Versi library dipilih dari pengetahuan Claude dan belum diverifikasi; besar kemungkinan ada error build pertama. Mintalah pemilik menempelkan log error dari GitHub Actions, lalu perbaiki satu per satu.
@@ -113,3 +113,4 @@ kode fase baru sebelum aku bilang siap.
 | 2026-12-11 | Pemilik memutuskan Kotlin native + pemakaian pribadi dulu. Semua docs diperbarui. Berikutnya: pemilik membuat repo private dan mengunggah file. Belum ada kode. |
 | 2026-12-11 | Membuat DATA_MODEL.md + schema.sql (Room/DataStore, lokal saja), .gitignore, keputusan D-009 & D-010, dan zip repo lengkap. Belum ada kode. |
 | 2026-12-11 | Pemilik menyetujui; kode Fase 1 ditulis (proyek Android Kotlin + CameraX + MediaPipe + Room + workflow build APK), docs/TESTING.md dibuat. Belum dikompilasi/diuji. |
+| 2026-12-11 | Log run #4 dianalisis: penyebab gagal = repo SHA-256 vs actions/checkout (SHA-1). Workflow diganti checkout manual (zip v3). Menunggu hasil build berikutnya. |

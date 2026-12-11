@@ -17,6 +17,7 @@ Masalah build yang paling mungkin:
 
 | Gejala di log | Kemungkinan penyebab |
 |---------------|----------------------|
+| `mismatched algorithms: client sha1; server sha256` atau `couldn't find remote ref` (64 karakter) | Repo memakai SHA-256; workflow harus checkout manual (lihat D-012) |
 | `Could not resolve com.google.mediapipe:tasks-vision:...` | Versi library tidak ada; ganti ke versi yang tersedia |
 | `Plugin ... was not found` atau versi KSP tidak cocok | Versi KSP harus cocok dengan versi Kotlin (lihat `build.gradle.kts`) |
 | `Failed to install the following Android SDK packages` | Lisensi/platform SDK; jalankan ulang, atau laporkan |
