@@ -85,3 +85,18 @@ app/src/main/java/.../sensorscroll/
 - Perilaku kamera depan saat aplikasi lain di foreground (Android 14/15).
 - Tingkat salah-trigger dalam pemakaian sehari-hari.
 - Konsumsi baterai per jam pada fps berbeda.
+
+## 8. Status implementasi (Fase 1)
+
+| Komponen | Status |
+|----------|--------|
+| CameraX (kamera depan, ±12 fps, 640×480) | Ditulis, belum diuji |
+| Detektor tangan (MediaPipe Hand Landmarker, LIVE_STREAM) | Ditulis, belum diuji |
+| Pengenal gestur telapak naik/turun + penstabil + cooldown | Ditulis, belum diuji |
+| Database Room (seed, baca konfigurasi, catat sesi) | Ditulis, belum diuji |
+| Layar uji (pratinjau, status, tombol Mulai/Berhenti/Tandai salah trigger) | Ditulis, belum diuji |
+| Berhenti otomatis saat suhu HP tinggi | Ditulis, belum diuji |
+| Pengendali aksi, Accessibility Service, Foreground Service, overlay | Belum (Fase 2) |
+| Detektor wajah, kalibrasi, DataStore | Belum (Fase 3–4) |
+
+Kode ada di `app/src/main/java/com/sensorscroll/app/` dengan paket `camera/`, `detection/`, `gesture/`, `data/`.

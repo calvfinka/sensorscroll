@@ -2,7 +2,7 @@
 
 Aplikasi Android untuk scroll **hands-free** di TikTok, Instagram Reels, YouTube Shorts, X, dan platform video pendek lainnya, memakai gestur tangan dan gerakan mata/kepala lewat kamera depan.
 
-> Status: **Tahap perencanaan** (belum ada kode). Lihat `HANDOFF.md` untuk kondisi terakhir proyek.
+> Status: **Fase 1** — kode awal sudah ditulis, **belum pernah dikompilasi atau diuji di perangkat**. Lihat `HANDOFF.md` untuk kondisi terakhir proyek.
 
 ---
 
@@ -30,6 +30,9 @@ sensorscroll/
 ├── HANDOFF.md                 # Catatan serah-terima antar sesi Claude
 ├── LICENSE
 ├── .gitignore
+├── settings.gradle.kts        # Konfigurasi Gradle
+├── build.gradle.kts           # Versi plugin build
+├── gradle.properties
 │
 ├── app/                       # Aplikasi Android (dibuat mulai Fase 1)
 │   └── (proyek Android Kotlin + Gradle)
@@ -52,7 +55,7 @@ sensorscroll/
         └── build-apk.yml      # Build APK otomatis via GitHub Actions
 ```
 
-Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `app/` dibuat saat Fase 1 dimulai.
+Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `app/` sudah berisi kode Fase 1; folder `web/` belum dibuat.
 
 ---
 
@@ -60,8 +63,8 @@ Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `ap
 
 | Fase | Fokus | Estimasi | Status |
 |------|-------|----------|--------|
-| 0 | Perencanaan & struktur repo | 1 minggu | Berjalan |
-| 1 | Prototipe gestur tangan (MediaPipe Hands), uji di layar sendiri | 2–3 minggu | Belum |
+| 0 | Perencanaan & struktur repo | 1 minggu | Selesai |
+| 1 | Prototipe gestur tangan (MediaPipe Hands), uji di layar sendiri | 2–3 minggu | Kode ditulis, menunggu build & uji di A36 |
 | 2 | Scroll di aplikasi lain (Accessibility Service, foreground service, tombol on/off) | 2–3 minggu | Belum |
 | 3 | Kedipan & gerakan kepala (Face Mesh), kalibrasi | 2–3 minggu | Belum |
 | 4 | Onboarding izin, hemat baterai, kebijakan privasi, beta via GitHub Releases | 2–4 minggu | Belum |
@@ -120,6 +123,18 @@ Prinsip: setiap izin dijelaskan sebelum diminta, dan aplikasi tetap berguna seba
 - Pengguna bisa mematikan kapan saja.
 
 ---
+
+## Cara build & pasang di HP
+
+APK dibangun otomatis oleh GitHub Actions (tidak perlu laptop):
+
+1. `git push` ke cabang `main` (atau tab **Actions** → **Build APK** → **Run workflow**).
+2. Setelah hijau, buka run tersebut → **Artifacts** → unduh `sensorscroll-debug-apk` (zip).
+3. Ekstrak, lalu pasang `app-debug.apk` di Galaxy A36 5G (izinkan pemasangan dari sumber luar).
+4. Ikuti skenario uji di `docs/TESTING.md`.
+
+Model deteksi tangan (`hand_landmarker.task`) diunduh otomatis oleh workflow dan **tidak** disimpan di repo.
+Proyek ini tidak memakai Gradle wrapper; workflow memasang Gradle 8.9 sendiri.
 
 ## Alur kerja pengembangan
 

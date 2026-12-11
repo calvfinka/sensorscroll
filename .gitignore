@@ -30,3 +30,9 @@ app/build/
 # --- Lainnya ---
 *.log
 *.tmp
+
+# --- Model MediaPipe (diunduh saat build oleh GitHub Actions) ---
+app/src/main/assets/hand_landmarker.task
+
+# --- Kotlin ---
+.kotlin/

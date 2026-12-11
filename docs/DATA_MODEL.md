@@ -168,3 +168,11 @@ Diisi saat database pertama dibuat (isi lengkapnya ada di `schema.sql`):
 - Analitik/telemetri yang dikirim keluar perangkat.
 
 Jika nanti rilis publik, keputusan ini perlu ditinjau ulang dan dicatat di `DECISIONS.md`.
+
+## 8. Catatan implementasi Room (Fase 1)
+
+- Entity ada di `app/.../data/Entities.kt`; seed di `AppDatabase.kt` (callback `onCreate`).
+- Dipakai di Fase 1: **baca** `gesture_mappings` (ambang) dan `calibration_profiles` (profil aktif); **tulis** `usage_sessions` (satu baris per sesi, diperbarui saat berhenti).
+- Belum dipakai: `target_apps`, `gesture_events`, dan seluruh DataStore (menunggu Fase 2–4).
+- Batasan `CHECK` dan indeks unik parsial pada `schema.sql` tidak bisa ditulis di entity Room, jadi "satu profil aktif" dan rentang nilai dijaga lewat kode saat fitur pengaturan dibuat.
+- Setelah build pertama, Room menulis skema ke `app/schemas/`; berkas itu sebaiknya di-commit.

@@ -58,3 +58,10 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - **Keputusan:** Hanya angka ringkasan (confidence, hitungan, ambang kalibrasi) yang boleh disimpan. Log event rinci default mati dan otomatis dibersihkan.
 - **Alasan:** Privasi dan kepercayaan; mengurangi risiko jika HP hilang atau aplikasi dirilis nanti.
 - **Status:** ✅ Diputuskan
+
+## D-011 — Alat build & versi library (Fase 1)
+- **Keputusan:** Android Gradle Plugin 8.7.3, Gradle 8.9, Kotlin 2.0.21, KSP 2.0.21-1.0.28, compileSdk/targetSdk 35, minSdk 26, CameraX 1.4.1, MediaPipe tasks-vision 0.10.21, Room 2.6.1.
+- **Build:** hanya lewat GitHub Actions (`setup-gradle`), tanpa Gradle wrapper di repo. Model `hand_landmarker.task` diunduh saat build, tidak di-commit.
+- **Antarmuka:** View klasik (XML + ViewBinding), bukan Jetpack Compose, agar lebih sedikit bagian yang bisa error pada prototipe.
+- **Catatan jujur:** versi dipilih dari pengetahuan Claude dan **belum diverifikasi** terhadap build nyata. Jika ada versi yang tidak ditemukan, ganti ke versi terdekat yang tersedia dan catat di sini.
+- **Status:** ✅ Diputuskan (perlu verifikasi saat build pertama)

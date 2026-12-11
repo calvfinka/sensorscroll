@@ -1,0 +1,77 @@
+# TESTING — SensorScroll
+
+Letak di repo: `docs/TESTING.md`
+
+Catatan uji di Galaxy A36 5G. Kode Fase 1 **belum pernah dikompilasi atau dijalankan** saat ditulis, jadi urutan pertama adalah memastikan build berhasil, lalu menguji perilakunya.
+
+---
+
+## A. Cek build (GitHub Actions)
+
+1. Buka repo → tab **Actions** → workflow **Build APK**.
+2. Berjalan otomatis saat `git push` ke `main`, atau tekan **Run workflow**.
+3. Hijau → buka run tersebut → bagian **Artifacts** → unduh `sensorscroll-debug-apk`.
+4. Merah → buka langkah yang gagal, salin teks error (± 30 baris terakhir) dan berikan ke Claude.
+
+Masalah build yang paling mungkin:
+
+| Gejala di log | Kemungkinan penyebab |
+|---------------|----------------------|
+| `Could not resolve com.google.mediapipe:tasks-vision:...` | Versi library tidak ada; ganti ke versi yang tersedia |
+| `Plugin ... was not found` atau versi KSP tidak cocok | Versi KSP harus cocok dengan versi Kotlin (lihat `build.gradle.kts`) |
+| `Failed to install the following Android SDK packages` | Lisensi/platform SDK; jalankan ulang, atau laporkan |
+| `Unresolved reference ...` di file Kotlin | Nama API library berbeda dari perkiraan; laporkan baris errornya |
+| Langkah "Unduh model MediaPipe" gagal | URL model berubah; cek dokumentasi MediaPipe Hand Landmarker |
+
+## B. Pasang di HP
+
+1. Ekstrak zip artifact (My Files → ketuk zip → Ekstrak) sehingga ketemu `app-debug.apk`.
+2. Ketuk APK → izinkan "Pasang dari sumber ini" jika diminta → Pasang.
+3. Buka **SensorScroll**.
+
+## C. Skenario uji Fase 1
+
+Catat hasil di tabel bagian D. Gunakan tombol **Tandai salah trigger** setiap kali tulisan NAIK/TURUN muncul padahal kamu tidak bermaksud.
+
+| # | Skenario | Yang diharapkan |
+|---|----------|-----------------|
+| 1 | Ketuk Mulai, izinkan kamera | Pratinjau kamera depan muncul, status "Berjalan" |
+| 2 | Telapak terbuka menghadap kamera, gerak naik cepat lalu tahan sebentar | Muncul "⬆ NAIK" |
+| 3 | Setelah ±2 detik, gerak turun cepat lalu tahan | Muncul "⬇ TURUN" |
+| 4 | Gerakkan tangan naik lalu langsung turun (ayunan) | Maksimal satu gestur, bukan dua |
+| 5 | Tidak ada tangan di depan kamera selama 1 menit | Tidak ada gestur; baris debug "Tangan: tidak" |
+| 6 | Bicara, menggaruk kepala, menggeser HP | Catat berapa kali salah trigger |
+| 7 | Ruangan redup | Catat apakah tangan masih terdeteksi |
+| 8 | Jalankan 10 menit | Catat baterai turun berapa % dan apakah HP hangat |
+| 9 | Ketuk Berhenti, lalu Mulai lagi | Tetap berjalan normal |
+| 10 | Pindah ke aplikasi lain lalu kembali | Berhenti otomatis saat ditinggalkan (memang disengaja di Fase 1) |
+
+Baris debug di bawah layar: `Tangan: ya/tidak | gerak: ±0.xx | streak: n | catatan`.
+- **gerak** negatif = tangan naik, positif = turun. Ambang default ±0.15.
+- **streak** menghitung frame berturut-turut; gestur sah di 5.
+
+## D. Tabel hasil uji (isi sendiri)
+
+| Tanggal | Skenario # | Hasil (berhasil/gagal) | Catatan (cahaya, jarak, dll.) |
+|---------|------------|------------------------|-------------------------------|
+|         |            |                        |                               |
+
+## E. Penyetelan (tuning)
+
+Jika gestur terlalu susah muncul atau terlalu sering salah, yang disetel:
+
+| Gejala | Yang diubah | Arah |
+|--------|-------------|------|
+| Gerakan jelas tapi tidak terbaca | `palm_move_threshold` (default 0.15) | Turunkan, misalnya 0.12 |
+| `minStableFrames` terasa lambat | `min_stable_frames` (default 5) | Turunkan ke 3–4 |
+| Sering salah trigger | `palm_move_threshold` atau `min_stable_frames` | Naikkan |
+| Gerakan kembali terbaca sebagai gestur kedua | `cooldown_ms` (default 1200) | Naikkan |
+
+Nilai ini berasal dari data awal (seed) di `app/src/main/java/com/sensorscroll/app/data/AppDatabase.kt`. Setelah mengubahnya, **hapus data aplikasi** (Pengaturan HP → Aplikasi → SensorScroll → Penyimpanan → Hapus data) atau copot dan pasang ulang, supaya seed dijalankan lagi. Cara termudah: kirim hasil ujimu ke Claude dan minta angka baru.
+
+## F. Keterbatasan Fase 1 yang diketahui
+
+- Hanya gerak vertikal telapak; belum memeriksa apakah telapak terbuka (kepalan tangan yang naik juga terbaca).
+- Belum menggulir aplikasi lain (Fase 2).
+- Berhenti otomatis saat aplikasi ditinggalkan (belum ada layanan latar belakang).
+- Ambang belum dikalibrasi per pengguna; semua masih nilai awal.
