@@ -10,6 +10,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
@@ -51,6 +56,22 @@ class GestureService : LifecycleService() {
     private var actions = 0
     private var lastThermalCheckMs = 0L
     private var stopReason = "USER"
+
+    // Penghitung diagnosis (ditampilkan di notifikasi & layar aplikasi)
+    @Volatile private var frames = 0L
+    @Volatile private var lastFrameMs = 0L
+    @Volatile private var lastHandMs = 0L
+    private var swipeOk = 0
+    private var swipeFail = 0
+    private var cameraRestarts = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val watchdog = object : Runnable {
+        override fun run() {
+            checkCamera()
+            refreshDiag()
+            mainHandler.postDelayed(this, WATCHDOG_MS)
+        }
+    }
 
     /** Layar mati: kamera dilepas untuk hemat baterai. Layar nyala: dibuka lagi. */
     private val screenReceiver = object : BroadcastReceiver() {
@@ -128,6 +149,8 @@ class GestureService : LifecycleService() {
                 owner = this,
                 targetFps = config.targetFps,
                 onFrame = { proxy ->
+                    frames++
+                    lastFrameMs = SystemClock.uptimeMillis()
                     val d = detector
                     if (d != null) d.detect(proxy) else proxy.close()
                 },
@@ -136,6 +159,8 @@ class GestureService : LifecycleService() {
             camera = cam
             // Jika layar mati saat persiapan, kamera dibuka oleh screenReceiver
             if ((getSystemService(POWER_SERVICE) as PowerManager).isInteractive) cam.start()
+            lastFrameMs = SystemClock.uptimeMillis()
+            mainHandler.postDelayed(watchdog, WATCHDOG_MS)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -147,6 +172,7 @@ class GestureService : LifecycleService() {
     private fun onHandResult(result: HandLandmarkerResult) {
         val rec = recognizer ?: return
         val hand = result.landmarks().firstOrNull()
+        if (hand != null) lastHandMs = SystemClock.uptimeMillis()
         val out = if (hand == null || hand.size < 21) {
             rec.onNoHand(result.timestampMs())
         } else {
@@ -169,13 +195,78 @@ class GestureService : LifecycleService() {
         // Di layar SensorScroll sendiri gestur hanya ditampilkan (untuk latihan)
         if (appVisible) {
             publish("Terbaca: $label")
+            refreshDiag()
             return
         }
+        buzz()
         val service = ScrollAccessibilityService.instance
         if (service == null) {
             fail("Aksesibilitas mati. Nyalakan lagi, lalu ketuk Mulai.")
-        } else if (service.swipe(next)) {
-            actions++
+            return
+        }
+        val accepted = service.swipe(next) { done ->
+            if (done) {
+                actions++
+                swipeOk++
+            } else {
+                swipeFail++
+            }
+            refreshDiag()
+        }
+        if (!accepted) {
+            swipeFail++
+            refreshDiag()
+        }
+    }
+
+    /** Getar singkat: tanda gestur terbaca saat kamu sedang di aplikasi lain. */
+    private fun buzz() {
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(VibratorManager::class.java).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(VIBRATOR_SERVICE) as Vibrator
+            }
+            vibrator.vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (e: Exception) {
+            // getar hanya bantuan; boleh gagal
+        }
+    }
+
+    /** Kamera yang diam (tidak ada frame) dibuka ulang, mis. direbut aplikasi lain. */
+    private fun checkCamera() {
+        val cam = camera ?: return
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        if (!pm.isInteractive) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastFrameMs > CAMERA_STALL_MS) {
+            cameraRestarts++
+            lastFrameMs = now
+            cam.stop()
+            cam.start()
+        }
+    }
+
+    /** Ringkasan kondisi: dibaca dari notifikasi saat kamu di TikTok. */
+    private fun refreshDiag() {
+        if (!isRunning) return
+        val now = SystemClock.uptimeMillis()
+        val cameraText = when {
+            frames == 0L -> "kamera: BELUM ADA GAMBAR"
+            now - lastFrameMs > CAMERA_STALL_MS -> "kamera: MACET"
+            cameraRestarts > 0 -> "kamera: ok (dibuka ulang ${cameraRestarts}x)"
+            else -> "kamera: ok"
+        }
+        val handText = if (now - lastHandMs < 600L) "tangan: terlihat" else "tangan: tidak"
+        val text = "$cameraText • $handText\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail"
+        diag = text
+        onChange?.invoke()
+        try {
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, buildNotification(text))
+        } catch (e: Exception) {
+            // notifikasi hanya informasi
         }
     }
 
@@ -197,6 +288,7 @@ class GestureService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacks(watchdog)
         unregisterReceiver(screenReceiver)
         recognizer = null
         camera?.stop()
@@ -218,12 +310,13 @@ class GestureService : LifecycleService() {
             }
         }
         isRunning = false
+        diag = ""
         publish(failure ?: "Berhenti.")
         failure = null
         super.onDestroy()
     }
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(detail: String = "Ayunkan telapak tangan untuk scroll"): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Kamera aktif", NotificationManager.IMPORTANCE_LOW)
@@ -239,7 +332,9 @@ class GestureService : LifecycleService() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("SensorScroll: kamera aktif")
-            .setContentText("Ayunkan telapak tangan untuk scroll")
+            .setContentText(detail.lineSequence().first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
+            .setOnlyAlertOnce(true)
             .setContentIntent(open)
             .addAction(0, "Berhenti", stop)
             .setOngoing(true)
@@ -251,6 +346,8 @@ class GestureService : LifecycleService() {
         private const val CHANNEL_ID = "camera"
         private const val NOTIFICATION_ID = 1
         private val PALM_INDICES = intArrayOf(0, 5, 9, 13, 17)
+        private const val WATCHDOG_MS = 1500L
+        private const val CAMERA_STALL_MS = 4000L
 
         /** Semua variabel di bawah hanya diakses dari thread utama. */
         var isRunning = false
@@ -258,6 +355,8 @@ class GestureService : LifecycleService() {
         var message = ""
             private set
         var appVisible = false
+        var diag = ""
+            private set
         var onChange: (() -> Unit)? = null
         private var failure: String? = null
 

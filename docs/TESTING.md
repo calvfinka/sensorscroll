@@ -107,3 +107,15 @@ Menggantikan langkah tombol di bagian C dan G (layar sekarang hanya Mulai/Berhen
 2. Di layar SensorScroll gestur hanya ditampilkan ("Terbaca: …"), untuk latihan.
 3. Buka TikTok/Reels, ayunkan telapak: naik = video berikutnya.
 4. Berhenti lewat notifikasi atau tombol di aplikasi. Layar mati = kamera jeda.
+
+## I. v0.3.1 — Cara membaca diagnosis (saat di TikTok)
+
+Tarik bar notifikasi ke bawah → "SensorScroll: kamera aktif" (ketuk untuk membuka detail).
+
+| Yang terbaca | Artinya | Tindakan |
+|--------------|---------|----------|
+| kamera: BELUM ADA GAMBAR / MACET | Android memblokir kamera di latar belakang | Kirim ke Claude; catat merek/versi Android |
+| tangan: tidak (padahal tangan di depan kamera) | Tangan terlalu jauh/gelap/terpotong | Dekatkan, terangkan ruangan |
+| gestur naik, HP tidak bergetar | Gestur tidak terbaca | Turunkan ambang (bagian E) |
+| HP bergetar, "swipe gagal" naik | Sistem/aplikasi menolak swipe | Kirim nama aplikasi ke Claude |
+| HP bergetar, "swipe berhasil" naik, video tak pindah | Swipe sampai tetapi aplikasi mengabaikan | Setel `swipe_distance_pct`/durasi |

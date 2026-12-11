@@ -118,9 +118,9 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         val running = GestureService.isRunning
         binding.mainButton.text = if (running) "Berhenti" else "Mulai"
-        binding.statusText.text = GestureService.message.ifEmpty {
-            "Scroll tanpa sentuh. Ketuk Mulai."
-        }
+        val base = GestureService.message.ifEmpty { "Scroll tanpa sentuh. Ketuk Mulai." }
+        binding.statusText.text =
+            if (running && GestureService.diag.isNotEmpty()) "$base\n\n${GestureService.diag}" else base
         binding.helpButton.visibility =
             if (ScrollAccessibilityService.instance == null) View.VISIBLE else View.GONE
     }

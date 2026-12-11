@@ -43,12 +43,14 @@ class ScrollAccessibilityService : AccessibilityService() {
      * Melakukan swipe vertikal di tengah layar.
      * [next] = true → jari bergerak ke atas (video berikutnya).
      * [next] = false → jari bergerak ke bawah (video sebelumnya).
-     * Mengembalikan false jika gestur ditolak sistem.
+     * [onDone] dipanggil di thread utama: true = swipe selesai dijalankan sistem,
+     * false = dibatalkan/ditolak. Mengembalikan false jika langsung ditolak.
      */
     fun swipe(
         next: Boolean,
         distancePct: Int = DEFAULT_DISTANCE_PCT,
-        durationMs: Long = DEFAULT_DURATION_MS
+        durationMs: Long = DEFAULT_DURATION_MS,
+        onDone: ((Boolean) -> Unit)? = null
     ): Boolean {
         val metrics = resources.displayMetrics
         val w = metrics.widthPixels.toFloat()
@@ -61,19 +63,34 @@ class ScrollAccessibilityService : AccessibilityService() {
         val fromY = if (next) midY + half else midY - half
         val toY = if (next) midY - half else midY + half
 
+        // Sedikit melengkung (seperti jempol sungguhan), bukan garis lurus sempurna
         val path = Path().apply {
             moveTo(x, fromY)
-            lineTo(x, toY)
+            quadTo(x + w * 0.04f, (fromY + toY) / 2f, x + w * 0.02f, toY)
         }
         val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs.coerceIn(50L, 1000L))
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        return dispatchGesture(gesture, null, null)
+
+        val callback = object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription?) {
+                onDone?.invoke(true)
+            }
+
+            override fun onCancelled(gestureDescription: GestureDescription?) {
+                onDone?.invoke(false)
+            }
+        }
+        return try {
+            dispatchGesture(gesture, callback, null)
+        } catch (e: Exception) {
+            false
+        }
     }
 
     companion object {
         /** Sama dengan nilai seed target_apps (swipe_distance_pct, swipe_duration_ms). */
         const val DEFAULT_DISTANCE_PCT = 60
-        const val DEFAULT_DURATION_MS = 250L
+        const val DEFAULT_DURATION_MS = 220L
 
         /** Terisi selama layanan aktif dan tersambung. Hanya diakses dari thread utama. */
         @Volatile

@@ -82,3 +82,10 @@ Tambahkan entri baru di bagian bawah; jangan hapus yang lama, cukup ubah statusn
 - **Batas:** Android tidak mengizinkan aplikasi menyalakan aksesibilitas sendiri atau "mengunci" izinnya; pengguna tetap menyalakan manual sekali. Setelah itu layanan tetap aktif selama tidak dimatikan pengguna/sistem (pengecualian baterai membantu).
 - **Ikon:** adaptive icon vektor buatan sendiri (dua panah + cincin sensor), termasuk versi monokrom untuk ikon bertema Android 13+. Tanpa aset eksternal.
 - **Status:** ✅ Kode ditulis 11 Des 2026, belum dikompilasi
+
+## D-015 — v0.3.1: diagnosis di notifikasi, getar, hasil swipe, kamera macet dibuka ulang
+
+- Konteks: v0.3.0 menampilkan "Aktif" tetapi di TikTok tidak ada swipe, dan pemilik tidak bisa melihat penyebabnya (kamera mati? tangan tak terbaca? swipe ditolak?).
+- Keputusan: (1) HP bergetar singkat tiap gestur terbaca di luar aplikasi; (2) notifikasi menampilkan status kamera, tangan, jumlah gestur, swipe berhasil/gagal; (3) swipe memakai GestureResultCallback sehingga penolakan sistem tercatat; (4) watchdog membuka ulang kamera bila tidak ada frame 4 detik; (5) swipe sedikit melengkung, durasi 220 ms.
+- Alasan: tanpa laptop/logcat, notifikasi adalah satu-satunya jendela diagnosis saat TikTok di depan.
+- Status: belum dikompilasi/diuji.
