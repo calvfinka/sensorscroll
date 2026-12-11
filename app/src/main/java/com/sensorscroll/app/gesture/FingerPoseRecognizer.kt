@@ -28,7 +28,7 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
     /** [xs]/[ys]: 21 landmark tangan (0..1, y=0 di atas). */
     fun onHand(tMs: Long, xs: FloatArray, ys: FloatArray): GestureType? {
         val cfg = config
-        val cls = classify(xs, ys)
+        val cls = classify(xs, ys, cfg.verticalDominance)
 
         if (cls == 0) {
             noPoseFrames++
@@ -66,24 +66,24 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
     }
 
     /** -1 = telunjuk ke atas, 1 = ke bawah, 0 = bukan pose satu jari. */
-    private fun classify(xs: FloatArray, ys: FloatArray): Int {
+    private fun classify(xs: FloatArray, ys: FloatArray, verticalDominance: Float): Int {
         val wristTo = { i: Int -> dist(xs, ys, 0, i) }
 
         // Telunjuk lurus: ujung jauh dari pergelangan dibanding sendi & pangkalnya
-        val indexExtended = wristTo(8) > wristTo(6) * 1.15f && wristTo(8) > wristTo(5) * 1.55f
+        val indexExtended = wristTo(8) > wristTo(6) * 1.13f && wristTo(8) > wristTo(5) * 1.5f
         if (!indexExtended) return 0
 
         // Minimal 2 dari 3 jari lain menekuk (ujung tidak lebih jauh dari sendi tengah)
         var curled = 0
-        if (wristTo(12) < wristTo(10) * 1.0f) curled++
-        if (wristTo(16) < wristTo(14) * 1.0f) curled++
-        if (wristTo(20) < wristTo(18) * 1.0f) curled++
+        if (wristTo(12) < wristTo(10) * 1.03f) curled++
+        if (wristTo(16) < wristTo(14) * 1.03f) curled++
+        if (wristTo(20) < wristTo(18) * 1.03f) curled++
         if (curled < 2) return 0
 
         // Arah telunjuk: dari pangkal (5) ke ujung (8); harus dominan vertikal
         val vx = (xs[8] - xs[5]) * ASPECT
         val vy = ys[8] - ys[5]
-        if (abs(vy) < VERTICAL_DOMINANCE * abs(vx)) return 0
+        if (abs(vy) < verticalDominance * abs(vx)) return 0
         return if (vy < 0f) -1 else 1
     }
 
@@ -95,8 +95,7 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
 
     private companion object {
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.6f
-        const val REARM_FRAMES = 3
+        const val REARM_FRAMES = 2
         /** Putus bacaan sependek ini tidak mengulang hitungan stabil (ms). */
         const val DROPOUT_MS = 100L
     }

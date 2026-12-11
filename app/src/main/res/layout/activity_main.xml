@@ -102,6 +102,52 @@
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Kepekaan gestur"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <RadioGroup
+                android:id="@+id/sensGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/sensLow"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Rendah"
+                    android:textColor="@color/text" />
+
+                <RadioButton
+                    android:id="@+id/sensMid"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Sedang"
+                    android:textColor="@color/text" />
+
+                <RadioButton
+                    android:id="@+id/sensHigh"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Tinggi"
+                    android:textColor="@color/text" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sering terpicu sendiri? Pilih Rendah. Susah terbaca? Pilih Tinggi. Berlaku saat Mulai berikutnya."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/likeSwitch"
                 android:layout_width="match_parent"

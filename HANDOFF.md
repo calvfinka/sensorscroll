@@ -3,7 +3,7 @@
 Dokumen serah-terima agar sesi Claude baru bisa langsung melanjutkan tanpa mengulang dari nol.
 **Perbarui file ini di akhir setiap sesi.**
 
-Terakhir diperbarui: 12 Desember 2026 (v0.5.4)
+Terakhir diperbarui: 12 Desember 2026 (v0.5.5)
 
 ---
 
@@ -49,6 +49,7 @@ Aplikasi Android "SensorScroll": scroll hands-free di TikTok, Instagram Reels, Y
 - [x] v0.5.2 (12 Des 2026): telapak terbuka ditahan 1,5 dtk = Home (GLOBAL_ACTION_HOME, getar 2x, jeda 2 dtk); HP tengkurap 1 dtk = Jangan Ganggu via accelerometer (mati lagi saat dibalik; izin DND ditawarkan sekali); dua tombol on/off terpisah, default nyala (D-022, TESTING N) — belum dikompilasi/diuji
 - [x] v0.5.3 (12 Des 2026): onboarding 5 halaman sekali tampil (`OnboardingActivity`, flag `AppPrefs.onboardingDone`): Selamat Datang, Cara Pakai, Izin, Privasi & Ketentuan (draf umum, aman untuk Play, memuat pengungkapan aksesibilitas), Donasi (QRIS + rekening + Salin + Lewati) (D-023, TESTING O) — belum dikompilasi/diuji. Kebijakan privasi URL publik dan kontak pengembang masih perlu dibuat sebelum rilis Play.
 - [x] v0.5.4 (12 Des 2026): gestur lebih tahan cahaya gelap/terang dan tidak mudah salah trigger — `LightNormalizer` (koreksi kecerahan), rentang fps kamera 15-30, ambang scroll/jempol/Home diperketat, pose telunjuk berbasis waktu, abaikan gerakan saat tangan baru muncul, tangan terpotong tepi diabaikan, diag "cahaya" (D-024, TESTING P) — belum dikompilasi/diuji. Laporan pemilik: v0.5.3 terlalu responsif dan kurang akurat di terang maupun gelap.
+- [x] v0.5.5 (12 Des 2026): v0.5.4 terlalu ketat (kurang responsif) → pilihan Kepekaan Rendah/Sedang/Tinggi di layar utama, bawaan Sedang (titik tengah v0.5.3 dan v0.5.4), gerbang tepi gambar dilonggarkan, jempol/Home dilonggarkan (D-025) — belum dikompilasi/diuji.
 - [ ] Fase 2 bagian 1 diuji di TikTok/Reels/Shorts/X
 - [ ] Fase 2 bagian 2: diuji di A36 (kode sudah ada di v0.3.0)
 - [ ] Fase 2 bagian 3: tombol melayang on/off

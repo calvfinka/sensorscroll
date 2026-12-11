@@ -104,8 +104,9 @@ class CameraRunner(
             } ?: return fallback
             val ranges = cm.getCameraCharacteristics(id)
                 .get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES) ?: return fallback
-            ranges.filter { it.upper in 24..30 && it.lower >= 15 }
-                .sortedWith(compareBy<Range<Int>>({ it.lower }, { -it.upper }))
+            // Condong ke batas bawah setinggi mungkin (maks 24) supaya tetap responsif
+            ranges.filter { it.upper in 24..30 && it.lower in 15..24 }
+                .sortedWith(compareBy<Range<Int>>({ -it.lower }, { -it.upper }))
                 .firstOrNull() ?: fallback
         } catch (e: Exception) {
             fallback

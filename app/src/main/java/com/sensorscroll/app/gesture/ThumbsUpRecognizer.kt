@@ -81,7 +81,7 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
         for (i in FINGERS) {
             val tip = dist(xs, ys, 0, i)
             val pip = dist(xs, ys, 0, i - 2)
-            if (tip >= pip * 1.0f) return false
+            if (tip >= pip * 1.03f) return false
         }
 
         // Jempol cukup panjang terlihat (tidak terlipat ke telapak)
@@ -110,9 +110,9 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
 
     private companion object {
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.5f
-        const val THUMB_MIN_RATIO = 0.6f
-        const val ABOVE_MARGIN = 0.15f
+        const val VERTICAL_DOMINANCE = 1.35f
+        const val THUMB_MIN_RATIO = 0.5f
+        const val ABOVE_MARGIN = 0.12f
         /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
         const val MOVE_LIMIT = 0.5f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */

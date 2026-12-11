@@ -119,6 +119,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        b.sensGroup.check(
+            when (prefs.sensitivity) {
+                AppPrefs.SENS_LOW -> R.id.sensLow
+                AppPrefs.SENS_HIGH -> R.id.sensHigh
+                else -> R.id.sensMid
+            }
+        )
+        b.sensGroup.setOnCheckedChangeListener { _, id ->
+            prefs.sensitivity = when (id) {
+                R.id.sensLow -> AppPrefs.SENS_LOW
+                R.id.sensHigh -> AppPrefs.SENS_HIGH
+                else -> AppPrefs.SENS_MID
+            }
+            if (GestureService.isRunning) {
+                Toast.makeText(this, "Berlaku saat Mulai berikutnya", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         // Tombol on/off Like: disimpan di AppPrefs dan dibaca layanan langsung, jadi berlaku seketika
         b.likeSwitch.isChecked = prefs.likeEnabled
         b.likeSwitch.setOnCheckedChangeListener { _, on -> prefs.likeEnabled = on }

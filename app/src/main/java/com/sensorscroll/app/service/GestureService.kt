@@ -172,7 +172,8 @@ class GestureService : LifecycleService() {
                 session = newSession.copy(id = db.usageSessionDao().insert(newSession))
                 // Ambang gerak/keyakinan/frame/cooldown memakai nilai kode (D-016):
                 // nilai lama di database hasil seed v0.3.x terlalu ketat dan tidak dipakai lagi.
-                GestureConfig(
+                GestureConfig.forSensitivity(
+                    prefs.sensitivity,
                     enablePalm = prefs.gestureMode != AppPrefs.MODE_FINGER,
                     enableFinger = prefs.gestureMode != AppPrefs.MODE_PALM
                 )
@@ -286,17 +287,17 @@ class GestureService : LifecycleService() {
         }
     }
 
-    /** True bila semua landmark ada di dalam gambar (toleransi kecil di tepi). */
+    /** True bila pangkal telapak ada di dalam gambar (ujung jari boleh sedikit keluar). */
     private fun fullyInFrame(xs: FloatArray, ys: FloatArray): Boolean {
-        for (i in 0 until 21) {
-            if (xs[i] < -0.02f || xs[i] > 1.02f || ys[i] < -0.02f || ys[i] > 1.02f) return false
+        for (i in PALM_INDICES) {
+            if (xs[i] < -0.06f || xs[i] > 1.06f || ys[i] < -0.06f || ys[i] > 1.06f) return false
         }
         return true
     }
 
     private fun noiseScaleFor(luma: Float): Float = when {
-        luma < LightNormalizer.DARK_MEAN -> 1.3f
-        luma > LightNormalizer.BRIGHT_MEAN -> 1.15f
+        luma < LightNormalizer.DARK_MEAN -> 1.2f
+        luma > LightNormalizer.BRIGHT_MEAN -> 1.1f
         else -> 1f
     }
 

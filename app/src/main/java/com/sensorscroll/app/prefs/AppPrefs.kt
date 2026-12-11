@@ -76,6 +76,13 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_DND_ASKED, value).apply()
         }
 
+    /** Kepekaan gestur: 0 = rendah, 1 = sedang (bawaan), 2 = tinggi. Berlaku saat Mulai berikutnya. */
+    var sensitivity: Int
+        get() = sp.getInt(KEY_SENSITIVITY, SENS_MID)
+        set(value) {
+            sp.edit().putInt(KEY_SENSITIVITY, value).apply()
+        }
+
     /** True setelah onboarding v0.5.3 selesai atau dilewati. Onboarding hanya muncul sekali. */
     var onboardingDone: Boolean
         get() = sp.getBoolean(KEY_ONBOARDING_DONE, false)
@@ -93,9 +100,14 @@ class AppPrefs(context: Context) {
         const val MODE_FINGER = 1
         const val MODE_PALM = 2
 
+        const val SENS_LOW = 0
+        const val SENS_MID = 1
+        const val SENS_HIGH = 2
+
         private const val KEY_LIKE_ENABLED = "like_enabled"
         private const val KEY_HOME_ENABLED = "home_enabled"
         private const val KEY_SILENT_ENABLED = "silent_enabled"
+        private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_DND_ASKED = "dnd_asked"
         private const val KEY_MODE = "gesture_mode"

@@ -125,13 +125,13 @@ class OpenPalmHoldRecognizer(@Volatile var config: GestureConfig) {
     private companion object {
         const val ASPECT = 0.75f
         const val MIN_PALM = 0.02f
-        const val PIP_RATIO = 1.15f
-        const val MCP_RATIO = 1.5f
-        const val THUMB_OUT_RATIO = 0.6f
-        const val FACING_RATIO = 0.55f
+        const val PIP_RATIO = 1.13f
+        const val MCP_RATIO = 1.47f
+        const val THUMB_OUT_RATIO = 0.55f
+        const val FACING_RATIO = 0.5f
 
         /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
-        const val MOVE_LIMIT = 0.25f
+        const val MOVE_LIMIT = 0.3f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */
         const val DROPOUT_MS = 250L
         /** Pose harus hilang selama ini sebelum boleh memicu lagi (ms). */

@@ -64,7 +64,7 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
         }
 
         // Tangan baru masuk ke gambar: gerakan saat mengangkat tangan bukan gestur
-        if (tMs - handStartMs < ENTRY_GRACE_MS) {
+        if (tMs - handStartMs < cfg.entryGraceMs) {
             samples.clear()
             resetStreak()
             return RecognizerOutput(true, 0f, 0, null, "ENTRY")
@@ -82,7 +82,7 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
         val span = tMs - first.tMs
 
         // Gerakan harus dominan vertikal; ayunan menyamping/diagonal diabaikan
-        val vertical = abs(dy) >= VERTICAL_DOMINANCE * abs(dx)
+        val vertical = abs(dy) >= cfg.verticalDominance * abs(dx)
         // Ambang naik lebih kecil dari turun: naik sedikit sudah terhitung,
         // sementara turun tetap ketat agar tangan yang kembali tidak memicu video sebelumnya.
         val threshold = (if (dy < 0f) cfg.moveThresholdUp else cfg.moveThreshold) * noiseScale
@@ -134,11 +134,8 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
     private companion object {
         /** Jika tangan hilang lebih lama dari ini, riwayat gerakan dibuang (ms). */
         const val MAX_GAP_MS = 500L
-        const val SMOOTH_ALPHA = 0.6f
+        const val SMOOTH_ALPHA = 0.68f
         const val ASPECT = 0.75f
-        const val VERTICAL_DOMINANCE = 1.6f
 
-        /** Gerakan sesaat setelah tangan muncul diabaikan (ms). */
-        const val ENTRY_GRACE_MS = 400L
     }
 }

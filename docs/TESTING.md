@@ -235,7 +235,7 @@ Penyetelan:
 
 ---
 
-## P. Cahaya dan akurasi gestur (v0.5.4)
+## P. Cahaya dan akurasi gestur (v0.5.4-0.5.5)
 
 Uji tiap skenario di tiga kondisi: **terang** (siang / lampu menyala), **redup** (lampu kamar mati, layar saja), **silau** (membelakangi jendela terang). Lihat baris "cahaya: ..." di notifikasi.
 
@@ -258,3 +258,5 @@ Penyetelan (semua di `GestureModels.kt` kecuali dicatat):
 - Jadi terlalu susah terpicu: turunkan angka yang sama sedikit demi sedikit (±20%), atau turunkan `minConfidence` ke 0,55.
 - Gelap masih buruk: turunkan `DARK_MEAN` ke 70 atau naikkan ke 95 di `LightNormalizer.kt` (mengatur kapan koreksi menyala) dan ubah faktor ×1,3 di `noiseScaleFor` (GestureService).
 - Gambar terlihat berisik/blur di gelap: ubah filter fps di `CameraRunner.pickFpsRange` (mis. `it.lower >= 20`).
+- Mulai dari Kepekaan **Sedang**. Terlalu sering terpicu sendiri → Rendah. Susah/lambat terbaca → Tinggi. Catat pilihan dan hasilnya per kondisi cahaya.
+- Preset ada di `GestureConfig.forSensitivity` (`GestureModels.kt`); setel angka di sana bila ketiganya masih meleset.

@@ -80,7 +80,7 @@ Catatan: aplikasi ditulis dengan **Kotlin native** (keputusan D-005). Folder `ap
 - Accessibility Service untuk mengirim aksi scroll ke aplikasi lain
 - Foreground service + notifikasi "Kamera aktif"
 - Floating button untuk on/off cepat
-- Gestur menyesuaikan cahaya gelap/terang dan lebih tahan salah trigger (v0.5.4)
+- Gestur menyesuaikan cahaya gelap/terang; kepekaan bisa dipilih Rendah/Sedang/Tinggi (v0.5.5)
 - Onboarding 5 halaman sekali tampil (v0.5.3): Selamat Datang, Cara Pakai, Izin, Privasi & Ketentuan, Donasi
 - Telapak ditahan 1,5 detik = Home dan HP tengkurap 1 detik = Jangan Ganggu (v0.5.2), masing-masing punya tombol on/off
 - Like hands-free (v0.5.1): jempol ke atas 1 detik. TikTok/Reels = double tap tengah layar, YouTube Shorts = tap tombol Like. Ada tombol on/off
