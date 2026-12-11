@@ -116,9 +116,9 @@ class ThumbsUpRecognizer(@Volatile var config: GestureConfig) {
         /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
         const val MOVE_LIMIT = 0.5f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */
-        const val DROPOUT_MS = 300L
+        const val DROPOUT_MS = 350L
         /** Pose harus hilang selama ini sebelum boleh memberi Like lagi (ms). */
-        const val REARM_MS = 600L
+        const val REARM_MS = 800L
 
         /** Ujung telunjuk, tengah, manis, kelingking (sendi tengahnya = indeks − 2). */
         val FINGERS = intArrayOf(8, 12, 16, 20)

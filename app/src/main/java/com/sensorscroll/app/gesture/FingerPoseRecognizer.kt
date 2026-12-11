@@ -95,8 +95,8 @@ class FingerPoseRecognizer(@Volatile var config: GestureConfig) {
 
     private companion object {
         const val ASPECT = 0.75f
-        const val REARM_FRAMES = 2
+        const val REARM_FRAMES = 4
         /** Putus bacaan sependek ini tidak mengulang hitungan stabil (ms). */
-        const val DROPOUT_MS = 100L
+        const val DROPOUT_MS = 160L
     }
 }

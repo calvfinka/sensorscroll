@@ -86,7 +86,18 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
         // Ambang naik lebih kecil dari turun: naik sedikit sudah terhitung,
         // sementara turun tetap ketat agar tangan yang kembali tidak memicu video sebelumnya.
         val threshold = (if (dy < 0f) cfg.moveThresholdUp else cfg.moveThreshold) * noiseScale
-        val dir = if (span >= cfg.holdMs && abs(dy) >= threshold && vertical) {
+        // Ekor gerakan: perpindahan beberapa puluh ms terakhir harus searah dengan gerakan total.
+        // Tangan yang sudah berbalik arah (gerak kembali) tidak lagi lolos.
+        var tailDy = dy
+        for (s in samples) {
+            if (tMs - s.tMs <= TAIL_MS) {
+                tailDy = smoothY - s.y
+                break
+            }
+        }
+        val tailOk = if (dy < 0f) tailDy <= -cfg.tailFraction * threshold
+                     else tailDy >= cfg.tailFraction * threshold
+        val dir = if (span >= cfg.holdMs && abs(dy) >= threshold && vertical && tailOk) {
             if (dy < 0f) -1 else 1
         } else {
             0
@@ -134,7 +145,9 @@ class PalmGestureRecognizer(@Volatile var config: GestureConfig) {
     private companion object {
         /** Jika tangan hilang lebih lama dari ini, riwayat gerakan dibuang (ms). */
         const val MAX_GAP_MS = 500L
-        const val SMOOTH_ALPHA = 0.68f
+        const val SMOOTH_ALPHA = 0.6f
+        /** Lebar jendela "ekor" untuk memeriksa gerakan masih searah (ms). */
+        const val TAIL_MS = 120L
         const val ASPECT = 0.75f
 
     }

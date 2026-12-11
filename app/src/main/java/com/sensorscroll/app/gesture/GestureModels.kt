@@ -18,9 +18,9 @@ enum class GestureType {
  */
 data class GestureConfig(
     /** Jarak gerak telapak minimum ke BAWAH (video sebelumnya), relatif terhadap tinggi gambar (0..1). */
-    val moveThreshold: Float = 0.085f,
-    /** Jarak gerak telapak minimum ke ATAS (video berikutnya). Sedikit lebih kecil dari ambang turun. */
-    val moveThresholdUp: Float = 0.045f,
+    val moveThreshold: Float = 0.07f,
+    /** Jarak gerak telapak minimum ke ATAS (video berikutnya). Setengah dari ambang turun. */
+    val moveThresholdUp: Float = 0.035f,
     /** Gerakan harus berlangsung minimal selama ini (ms). */
     val holdMs: Long = 60L,
     /** Jendela waktu untuk membandingkan posisi awal dan sekarang (ms). */
@@ -28,19 +28,25 @@ data class GestureConfig(
     /** Ambang keyakinan deteksi tangan (0..1), diteruskan ke MediaPipe. */
     val minConfidence: Float = 0.55f,
     /** Jumlah frame berturut-turut agar gestur dianggap sah. */
-    val minStableFrames: Int = 2,
+    val minStableFrames: Int = 3,
     /** Jeda setelah gestur sah, supaya gerakan kembali tidak terhitung (ms). */
     val cooldownMs: Long = 800L,
     /** Target frame per detik untuk analisis kamera. */
     val targetFps: Int = 40,
     /** Pose satu jari harus stabil selama ini agar sah (ms). Berbasis waktu, jadi sama di terang maupun redup. */
-    val poseStableMs: Long = 120L,
+    val poseStableMs: Long = 140L,
     /** Jeda setelah pose satu jari memicu (ms). */
     val poseCooldownMs: Long = 700L,
     /** Gerakan sependek ini sejak tangan muncul diabaikan (ms): mengangkat tangan bukan swipe. */
     val entryGraceMs: Long = 250L,
     /** Gerakan/pose harus sekian kali lebih vertikal daripada horizontal. */
     val verticalDominance: Float = 1.45f,
+    /**
+     * Gerak telapak sah hanya jika gerakan masih berlanjut searah di ujung jendela:
+     * perpindahan ~[tailMs] terakhir minimal sekian bagian dari ambang. Mencegah tangan yang
+     * baru berbalik arah (gerak kembali) terbaca sebagai gestur.
+     */
+    val tailFraction: Float = 0.25f,
     /** Gestur ayun telapak aktif. */
     val enablePalm: Boolean = true,
     /** Gestur telunjuk ke atas/bawah aktif. */
@@ -67,23 +73,23 @@ data class GestureConfig(
         const val SENS_HIGH = 2
 
         /**
-         * Tiga tingkat kepekaan (pilihan pengguna di layar utama, D-025). Sedang = nilai bawaan.
+         * Tiga tingkat kepekaan (pilihan pengguna di layar utama, D-025). Sedang = nilai bawaan (naik 0,035 / turun 0,07, D-026).
          * Rendah = paling jarang salah trigger, Tinggi = paling cepat bereaksi.
          */
         fun forSensitivity(level: Int, enablePalm: Boolean, enableFinger: Boolean): GestureConfig {
             val base = GestureConfig(enablePalm = enablePalm, enableFinger = enableFinger)
             return when (level) {
                 SENS_LOW -> base.copy(
-                    moveThreshold = 0.10f, moveThresholdUp = 0.06f, holdMs = 90L,
+                    moveThreshold = 0.085f, moveThresholdUp = 0.045f, holdMs = 90L,
                     minStableFrames = 3, cooldownMs = 900L, poseStableMs = 180L,
                     poseCooldownMs = 800L, minConfidence = 0.6f,
-                    entryGraceMs = 400L, verticalDominance = 1.6f
+                    entryGraceMs = 400L, verticalDominance = 1.6f, tailFraction = 0.35f
                 )
                 SENS_HIGH -> base.copy(
-                    moveThreshold = 0.07f, moveThresholdUp = 0.035f, holdMs = 40L,
-                    minStableFrames = 2, cooldownMs = 700L, poseStableMs = 80L,
+                    moveThreshold = 0.055f, moveThresholdUp = 0.028f, holdMs = 50L,
+                    minStableFrames = 3, cooldownMs = 700L, poseStableMs = 100L,
                     poseCooldownMs = 600L, minConfidence = 0.5f,
-                    entryGraceMs = 150L, verticalDominance = 1.3f
+                    entryGraceMs = 200L, verticalDominance = 1.4f, tailFraction = 0.2f
                 )
                 else -> base
             }

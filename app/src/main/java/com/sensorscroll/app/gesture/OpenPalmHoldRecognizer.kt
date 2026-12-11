@@ -133,9 +133,9 @@ class OpenPalmHoldRecognizer(@Volatile var config: GestureConfig) {
         /** Batas pergeseran pusat telapak selama menahan, kelipatan panjang telapak. */
         const val MOVE_LIMIT = 0.3f
         /** Putus bacaan sependek ini masih dianggap tahanan yang sama (ms). */
-        const val DROPOUT_MS = 250L
+        const val DROPOUT_MS = 300L
         /** Pose harus hilang selama ini sebelum boleh memicu lagi (ms). */
-        const val REARM_MS = 600L
+        const val REARM_MS = 800L
 
         /** Ujung telunjuk, tengah, manis, kelingking (sendi tengah = indeks − 2, pangkal = indeks − 3). */
         val FINGERS = intArrayOf(8, 12, 16, 20)
