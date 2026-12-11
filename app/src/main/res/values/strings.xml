@@ -1,31 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SensorScroll</string>
-    <string name="accessibility_label">SensorScroll</string>
-    <string name="accessibility_description">Izin ini dipakai untuk menggeser layar naik/turun dan mengetuk (Like) di TikTok, Reels, atau Shorts, dan kembali ke layar Home, saat kamu memberi gestur tangan. SensorScroll hanya mengetahui nama aplikasi yang sedang terbuka, tidak membaca isi layar, tidak mengetik, dan tidak mengirim data ke mana pun.</string>
-
-    <!-- Onboarding v0.5.3 -->
-    <string name="onb_p1_title">Selamat datang di SensorScroll</string>
-    <string name="onb_p1_body">Geser video TikTok, Reels, dan Shorts tanpa menyentuh layar. Cukup tunjukkan gestur tangan ke kamera depan.\n\n<b>Semua diproses di HP kamu.</b> Gambar kamera tidak disimpan dan tidak dikirim ke mana pun, dan aplikasi ini tidak membutuhkan internet.\n\nPanduan singkat ini hanya muncul sekali.</string>
-
-    <string name="onb_p2_title">Cara pakai</string>
-    <string name="onb_p2_body"><b>1. Pasang</b>\nIzinkan kamera, lalu nyalakan SensorScroll di Aksesibilitas. Layar utama memandu tiap langkahnya.\n\n<b>2. Mulai</b>\nKetuk Mulai, perlihatkan tanganmu ke kamera beberapa detik untuk kalibrasi, lalu buka TikTok, Reels, atau Shorts.\n\n<b>3. Gestur</b>\n• Telunjuk ke atas: video berikutnya\n• Telunjuk ke bawah: video sebelumnya\n• Ayun telapak: ikut menggeser\n• Jempol ke atas 1 detik: Like\n• Telapak terbuka ditahan 1,5 detik: kembali ke Home\n• HP ditengkurapkan 1 detik: Jangan Ganggu menyala\n\n<b>4. Berhenti</b>\nKetuk Berhenti di layar utama kapan saja.</string>
-
-    <string name="onb_p3_title">Izin yang dipakai</string>
-    <string name="onb_p3_body">Izin tidak diminta di halaman ini. Nanti di layar utama, diminta satu per satu dengan penjelasan.\n\n<b>Kamera</b> (wajib)\nMelihat gestur tanganmu. Gambar tidak disimpan dan tidak dikirim.\n\n<b>Notifikasi</b>\nMenampilkan tanda \"kamera aktif\" selama SensorScroll berjalan.\n\n<b>Layanan Aksesibilitas</b> (wajib)\nMenggeser layar, mengetuk Like, dan kembali ke Home atas perintah gestur kamu. Hanya mengetahui nama aplikasi yang sedang terbuka; tidak membaca isi layar.\n\n<b>Akses Jangan Ganggu</b> (opsional)\nHanya untuk menyalakan dan mematikan Jangan Ganggu saat HP tengkurap. Tidak membaca notifikasi atau pesan.\n\n<b>Layanan kamera di latar</b> (otomatis)\nMenjaga kamera tetap aktif saat aplikasi lain terbuka.\n\n<b>Pengaturan baterai</b> (opsional)\nAgar Android tidak mematikan SensorScroll saat berjalan lama.\n\n<b>Tidak pernah diminta:</b> internet, lokasi, kontak, mikrofon, dan penyimpanan.</string>
-
-    <string name="onb_p4_title">Privasi &amp; Ketentuan</string>
-    <string name="onb_p4_body"><b>PRIVASI</b>\n\n<b>Kamera.</b> Gambar dari kamera depan dianalisis langsung di HP untuk mengenali posisi tangan. Gambar tidak direkam, tidak disimpan, dan tidak dikirim ke mana pun.\n\n<b>Tanpa internet dan pelacakan.</b> SensorScroll tidak meminta izin internet, tidak memakai akun, iklan, pelacak, atau analitik, dan tidak mengumpulkan atau membagikan data pribadi kepada pihak ketiga.\n\n<b>Data di HP.</b> Pengaturan (mode gestur, tombol on/off, hasil kalibrasi ukuran tangan) dan catatan pemakaian ringan (lama sesi dan jumlah gestur) hanya tersimpan di HP kamu dan tidak dicadangkan ke cloud. Hapus lewat Pengaturan → Aplikasi → SensorScroll → Penyimpanan → Hapus data, atau copot aplikasi.\n\n<b>Pengungkapan Layanan Aksesibilitas.</b> SensorScroll memakai Layanan Aksesibilitas hanya untuk menggeser layar, mengetuk Like, dan kembali ke Home saat kamu memberi gestur. Layanan ini mengetahui nama aplikasi yang sedang terbuka untuk menentukan cara Like. Layanan ini tidak membaca isi layar, pesan, kata sandi, atau apa yang kamu ketik, tidak merekam layar, dan tidak mengirim data ke luar HP. Kamu bisa mematikannya kapan saja di Pengaturan → Aksesibilitas.\n\n<b>Jangan Ganggu.</b> Akses ini hanya dipakai untuk menyalakan dan mematikan mode Jangan Ganggu saat HP ditengkurapkan. Notifikasimu tidak dibaca.\n\n<b>Notifikasi kamera.</b> Selama kamera berjalan, ada notifikasi tetap supaya kamu selalu tahu dan bisa menghentikannya.\n\n<b>KETENTUAN</b>\n\n<b>1. Pemakaian pribadi.</b> SensorScroll dipakai untuk membantu kamu mengontrol HP sendiri. Kamu bertanggung jawab mematuhi ketentuan aplikasi yang kamu kontrol (misalnya TikTok, Instagram, YouTube). SensorScroll bukan produk, afiliasi, atau dukungan dari mereka; semua nama dan merek milik pemiliknya masing-masing.\n\n<b>2. Keselamatan.</b> Jangan dipakai saat mengemudi atau aktivitas lain yang butuh perhatian penuh.\n\n<b>3. Tanpa jaminan.</b> Aplikasi diberikan apa adanya. Gestur bisa salah terbaca, jadi aksi seperti geser, Like, atau Home kadang terjadi tidak sengaja atau tidak terjadi. Sejauh diizinkan hukum, pengembang tidak bertanggung jawab atas kerugian akibat pemakaian aplikasi ini.\n\n<b>4. Donasi.</b> Donasi bersifat sukarela dan tidak membuka fitur apa pun. Semua fitur tetap tersedia tanpa donasi.\n\n<b>5. Perubahan.</b> Teks ini bisa diperbarui di versi berikutnya. Memakai aplikasi setelah pembaruan berarti kamu menyetujui versi terbaru.\n\n<b>6. Pertanyaan.</b> Hubungi pengembang lewat kontak yang tertera di tempat kamu mengunduh aplikasi ini.\n\nBerlaku sejak 12 Desember 2026 (versi 0.5.3). Dengan mengetuk Setuju &amp; Lanjut, kamu menyatakan sudah membaca dan menyetujui Privasi &amp; Ketentuan ini.</string>
-
-    <string name="onb_p5_title">Dukung SensorScroll</string>
-    <string name="onb_p5_body">Kalau SensorScroll membantu, kamu bisa mendukung pengembangannya lewat donasi. Sepenuhnya sukarela dan tidak membuka fitur apa pun. Lewati saja kalau belum mau.</string>
-    <string name="onb_qris_desc">Kode QRIS untuk donasi</string>
-    <string name="onb_qris_hint">Scan dengan aplikasi bank atau e-wallet apa saja</string>
-    <string name="onb_account_label">Nomor rekening</string>
-    <string name="onb_copy">Salin nomor rekening</string>
-    <string name="onb_copied">✓ Tersalin</string>
-    <string name="onb_back">Kembali</string>
-    <string name="onb_next">Lanjut</string>
-    <string name="onb_agree">Setuju &amp; Lanjut</string>
-    <string name="onb_skip">Lewati</string>
+    <string name="accessibility_label">SensorScroll – Swipe tangan</string>
+    <string name="accessibility_description">SensorScroll memakai izin ini hanya untuk melakukan swipe naik/turun di layar (misalnya pindah video di TikTok, Reels, Shorts, atau X) saat kamu memberi gestur tangan. SensorScroll tidak membaca isi layar, tidak mengetik, dan tidak mengirim data ke mana pun.</string>
 </resources>

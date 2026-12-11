@@ -103,6 +103,6 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" dist/SensorScroll-release-signed.apk \
             --repo "${{ github.repository }}" --title "SensorScroll ${{ github.ref_name }}" \
-            --notes "APK signed. Pasang file SensorScroll-release-signed.apk. Panduan Play Protect, aksesibilitas, dan setelan terbatas: docs/INSTALL.md." \
+            --notes "APK signed. Pasang file SensorScroll-release-signed.apk." \
           || gh release upload "${{ github.ref_name }}" dist/SensorScroll-release-signed.apk \
             --repo "${{ github.repository }}" --clobber

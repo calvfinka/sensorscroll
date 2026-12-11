@@ -12,8 +12,8 @@ android {
         applicationId = "com.sensorscroll.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.5.6"
+        versionCode = 9
+        versionName = "0.4.1"
     }
 
     compileOptions {

@@ -29,17 +29,13 @@ import com.sensorscroll.app.camera.CameraRunner
 import com.sensorscroll.app.data.AppDatabase
 import com.sensorscroll.app.data.UsageSession
 import com.sensorscroll.app.detection.HandDetector
-import com.sensorscroll.app.detection.LightNormalizer
 import com.sensorscroll.app.gesture.GestureConfig
 import com.sensorscroll.app.gesture.FingerPoseRecognizer
 import com.sensorscroll.app.gesture.GestureType
 import com.sensorscroll.app.gesture.HandSize
 import com.sensorscroll.app.gesture.HandSizeCalibrator
-import com.sensorscroll.app.gesture.OpenPalmHoldRecognizer
 import com.sensorscroll.app.gesture.PalmGestureRecognizer
-import com.sensorscroll.app.gesture.ThumbsUpRecognizer
 import com.sensorscroll.app.prefs.AppPrefs
-import com.sensorscroll.app.sensor.FaceDownDetector
 import com.sensorscroll.app.scroll.ScrollAccessibilityService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -58,8 +54,6 @@ class GestureService : LifecycleService() {
     private var started = false
     @Volatile private var recognizer: PalmGestureRecognizer? = null
     @Volatile private var pose: FingerPoseRecognizer? = null
-    @Volatile private var thumb: ThumbsUpRecognizer? = null
-    @Volatile private var palmHold: OpenPalmHoldRecognizer? = null
     @Volatile private var cfg = GestureConfig()
     private var baseCfg = GestureConfig()
 
@@ -89,23 +83,11 @@ class GestureService : LifecycleService() {
     private var fpsValue = 0
     private var swipeOk = 0
     private var swipeFail = 0
-    private var likeOk = 0
-    private var likeFail = 0
-    private var likeSkipped = 0
-    private var homeOk = 0
-    private var homeFail = 0
     private var cameraRestarts = 0
-
-    // HP tengkurap = Jangan Ganggu (thread utama saja)
-    private var faceDown: FaceDownDetector? = null
-    private var silentNoSensor = false
-    /** True bila Jangan Ganggu dinyalakan oleh kita; hanya itu yang boleh kita matikan lagi. */
-    private var dndByUs = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val watchdog = object : Runnable {
         override fun run() {
             checkCamera()
-            syncSilent()
             refreshDiag()
             mainHandler.postDelayed(this, WATCHDOG_MS)
         }
@@ -115,14 +97,8 @@ class GestureService : LifecycleService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> {
-                    camera?.stop()
-                    faceDown?.setScreenOn(false)
-                }
-                Intent.ACTION_SCREEN_ON -> {
-                    camera?.start()
-                    faceDown?.setScreenOn(true)
-                }
+                Intent.ACTION_SCREEN_OFF -> camera?.stop()
+                Intent.ACTION_SCREEN_ON -> camera?.start()
             }
         }
     }
@@ -155,7 +131,7 @@ class GestureService : LifecycleService() {
         }
 
         isRunning = true
-        publish("Aktif. Buka TikTok/Reels/Shorts: telunjuk/telapak untuk scroll, jempol 1 detik untuk Like, telapak ditahan 1,5 detik untuk Home.")
+        publish("Aktif. Buka TikTok/Reels, lalu ayunkan telapak atau acungkan telunjuk.")
         lifecycleScope.launch { startDetection() }
         return START_NOT_STICKY
     }
@@ -172,11 +148,7 @@ class GestureService : LifecycleService() {
                 session = newSession.copy(id = db.usageSessionDao().insert(newSession))
                 // Ambang gerak/keyakinan/frame/cooldown memakai nilai kode (D-016):
                 // nilai lama di database hasil seed v0.3.x terlalu ketat dan tidak dipakai lagi.
-                GestureConfig.forSensitivity(
-                    prefs.sensitivity,
-                    enablePalm = prefs.gestureMode != AppPrefs.MODE_FINGER,
-                    enableFinger = prefs.gestureMode != AppPrefs.MODE_PALM
-                )
+                GestureConfig()
             }
 
             val det = HandDetector(applicationContext, config.minConfidence, ::onHandResult) {
@@ -186,12 +158,9 @@ class GestureService : LifecycleService() {
             detector = det
             cfg = config
             pose = FingerPoseRecognizer(config)
-            thumb = ThumbsUpRecognizer(config)
-            palmHold = OpenPalmHoldRecognizer(config)
             recognizer = PalmGestureRecognizer(config)
             baseCfg = config
             beginCalibration()
-            syncSilent()
 
             val cam = CameraRunner(
                 context = this,
@@ -233,51 +202,23 @@ class GestureService : LifecycleService() {
             return
         }
 
-        // Tangan terpotong tepi gambar: landmark tidak bisa dipercaya, anggap tidak ada tangan
-        val hx = if (xs != null && ys != null && fullyInFrame(xs, ys)) xs else null
-        val hy = if (hx != null) ys else null
-
-        // Cahaya redup/silau membuat bacaan lebih berisik: ambang gerak dan waktu stabil dinaikkan
-        val noise = noiseScaleFor(detector?.lightLevel ?: 128f)
-        rec.noiseScale = noise
-        pose?.noiseScale = noise
-
         var gesture: GestureType? = null
-        if (hx == null || hy == null) {
+        if (xs == null || ys == null) {
             rec.onNoHand(result.timestampMs())
             pose?.onNoHand()
-            thumb?.onNoHand(result.timestampMs())
-            palmHold?.onNoHand(result.timestampMs())
         } else {
             var sum = 0f
             var sumX = 0f
             for (i in PALM_INDICES) {
-                sum += hy[i]
-                sumX += hx[i]
+                sum += ys[i]
+                sumX += xs[i]
             }
             val palm = rec.onHand(result.timestampMs(), sumX / PALM_INDICES.size, sum / PALM_INDICES.size)
             if (cfg.enablePalm) gesture = palm.gesture
             // Telunjuk ke atas/bawah didahulukan bila terbaca bersamaan
             if (cfg.enableFinger) {
-                val g = pose?.onHand(result.timestampMs(), hx, hy)
+                val g = pose?.onHand(result.timestampMs(), xs, ys)
                 if (g != null) gesture = g
-            }
-            // Telapak terbuka ditahan diam 1,5 detik = Home. Gestur scroll yang terbaca di frame
-            // yang sama membatalkan hitungan (ayunan bukan tahanan).
-            if (prefs.homeEnabled) {
-                if (palmHold?.onHand(result.timestampMs(), hx, hy) == true) {
-                    gesture = GestureType.PALM_HOLD
-                } else if (gesture != null) {
-                    palmHold?.restartHold()
-                }
-            } else {
-                palmHold?.reset()
-            }
-            // Jempol ditahan 1 detik = Like; mengalahkan gestur scroll yang kebetulan terbaca bersamaan
-            if (prefs.likeEnabled) {
-                if (thumb?.onHand(result.timestampMs(), hx, hy) == true) gesture = GestureType.THUMBS_UP
-            } else {
-                thumb?.reset()
             }
         }
         ContextCompat.getMainExecutor(this).execute {
@@ -285,26 +226,6 @@ class GestureService : LifecycleService() {
             checkThermal()
             if (gesture != null) onGesture(gesture)
         }
-    }
-
-    /** True bila pangkal telapak ada di dalam gambar (ujung jari boleh sedikit keluar). */
-    private fun fullyInFrame(xs: FloatArray, ys: FloatArray): Boolean {
-        for (i in PALM_INDICES) {
-            if (xs[i] < -0.06f || xs[i] > 1.06f || ys[i] < -0.06f || ys[i] > 1.06f) return false
-        }
-        return true
-    }
-
-    private fun noiseScaleFor(luma: Float): Float = when {
-        luma < LightNormalizer.DARK_MEAN -> 1.2f
-        luma > LightNormalizer.BRIGHT_MEAN -> 1.1f
-        else -> 1f
-    }
-
-    private fun lightLabel(luma: Float): String = when {
-        luma < LightNormalizer.DARK_MEAN -> "gelap"
-        luma > LightNormalizer.BRIGHT_MEAN -> "terang"
-        else -> "normal"
     }
 
     /** Mulai kalibrasi ukuran tangan (thread utama). */
@@ -355,8 +276,6 @@ class GestureService : LifecycleService() {
     private fun finishCalibration(size: Float?, timedOut: Boolean) {
         calibrating = false
         calibrator = null
-        // Telapak biasanya masih terangkat saat kalibrasi selesai: harus dilepas dulu sebelum bisa memicu Home
-        palmHold?.reset(requireRelease = true)
         val savedSize = prefs.handSize
         val usedSize: Float
         val message: String
@@ -390,8 +309,6 @@ class GestureService : LifecycleService() {
         cfg = scaled
         recognizer?.config = scaled
         pose?.config = scaled
-        thumb?.config = scaled
-        palmHold?.config = scaled
         calibInfo = if (handSize > 0f) {
             "tangan: ${"%.2f".format(handSize)} • ambang ×${"%.2f".format(factor)}"
         } else {
@@ -400,22 +317,11 @@ class GestureService : LifecycleService() {
     }
 
     private fun onGesture(gesture: GestureType) {
-        val nowMs = SystemClock.uptimeMillis()
-        if (gesture == GestureType.PALM_HOLD) {
-            // Pengenalnya sudah punya jeda 2 detik sendiri, jadi tidak ikut jeda scroll
-            lastActionMs = nowMs
-            gestures++
-            onHome()
-            return
-        }
         // Satu gerakan tidak boleh memicu dua swipe (ayun telapak + telunjuk bersamaan)
+        val nowMs = SystemClock.uptimeMillis()
         if (nowMs - lastActionMs < GLOBAL_COOLDOWN_MS) return
         lastActionMs = nowMs
         gestures++
-        if (gesture == GestureType.THUMBS_UP) {
-            onLike()
-            return
-        }
         val next = gesture == GestureType.PALM_MOVE_UP
         val label = if (next) "⬆ NAIK" else "⬇ TURUN"
         // Di layar SensorScroll sendiri gestur hanya ditampilkan (untuk latihan)
@@ -445,76 +351,8 @@ class GestureService : LifecycleService() {
         }
     }
 
-    /** Telapak ditahan 1,5 detik terbaca: kembali ke Home lewat Aksesibilitas (thread utama). */
-    private fun onHome() {
-        // Di layar SensorScroll sendiri hanya latihan: tidak ada yang ditekan
-        if (appVisible) {
-            publish("Terbaca: ✋ HOME (di layar ini hanya latihan)")
-            refreshDiag()
-            return
-        }
-        val service = ScrollAccessibilityService.instance
-        if (service == null) {
-            fail("Aksesibilitas mati. Nyalakan lagi, lalu ketuk Mulai.")
-            return
-        }
-        if (service.goHome()) {
-            homeOk++
-            actions++
-            buzzDouble() // getar hanya bila perintah Home benar-benar diterima sistem
-        } else {
-            homeFail++
-        }
-        refreshDiag()
-    }
-
-    /** Jempol 1 detik terbaca: kirim Like sesuai aplikasi yang sedang terbuka (thread utama). */
-    private fun onLike() {
-        // Di layar SensorScroll sendiri hanya latihan: tidak ada yang diketuk
-        if (appVisible) {
-            publish("Terbaca: 👍 LIKE (di layar ini hanya latihan)")
-            refreshDiag()
-            return
-        }
-        val service = ScrollAccessibilityService.instance
-        if (service == null) {
-            fail("Aksesibilitas mati. Nyalakan lagi, lalu ketuk Mulai.")
-            return
-        }
-        val start = service.like { done ->
-            if (done) {
-                likeOk++
-                actions++
-                buzzDouble() // getar hanya bila Like benar-benar terkirim
-            } else {
-                likeFail++
-            }
-            refreshDiag()
-        }
-        when (start) {
-            ScrollAccessibilityService.LikeStart.STARTED -> Unit
-            ScrollAccessibilityService.LikeStart.UNSUPPORTED_APP -> {
-                likeSkipped++
-                refreshDiag()
-            }
-            ScrollAccessibilityService.LikeStart.REJECTED -> {
-                likeFail++
-                refreshDiag()
-            }
-        }
-    }
-
     /** Getar singkat: tanda gestur terbaca saat kamu sedang di aplikasi lain. */
     private fun buzz() {
-        vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
-    }
-
-    /** Dua getaran pendek: tanda Like / Home berhasil (beda dari getar tunggal tanda scroll). */
-    private fun buzzDouble() {
-        vibrate(VibrationEffect.createWaveform(longArrayOf(0L, 40L, 60L, 40L), -1))
-    }
-
-    private fun vibrate(effect: VibrationEffect) {
         try {
             val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 getSystemService(VibratorManager::class.java).defaultVibrator
@@ -522,7 +360,7 @@ class GestureService : LifecycleService() {
                 @Suppress("DEPRECATION")
                 getSystemService(VIBRATOR_SERVICE) as Vibrator
             }
-            vibrator.vibrate(effect)
+            vibrator.vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
         } catch (e: Exception) {
             // getar hanya bantuan; boleh gagal
         }
@@ -558,16 +396,8 @@ class GestureService : LifecycleService() {
             fpsMark = now
             fpsCount = results
         }
-        val homeText = if (prefs.homeEnabled) "home: $homeOk • gagal: $homeFail" else "home: nonaktif"
         val calibText = if (calibrating) "kalibrasi: berjalan" else "kalibrasi: $calibInfo"
-        val likeText = if (prefs.likeEnabled) {
-            "like: $likeOk • gagal: $likeFail • app tak dikenal: $likeSkipped • app: " +
-                (ScrollAccessibilityService.instance?.foregroundPackage ?: "belum terbaca")
-        } else {
-            "like: nonaktif"
-        }
-        val lightText = "cahaya: ${lightLabel(detector?.lightLevel ?: 128f)}"
-        val text = "$cameraText • $handText • fps: $fpsValue • $lightText\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$likeText\n$homeText • ${silentStatus()}\n$calibText"
+        val text = "$cameraText • $handText • fps: $fpsValue\ngestur: $gestures • swipe berhasil: $swipeOk • gagal: $swipeFail\n$calibText"
         diag = text
         onChange?.invoke()
         try {
@@ -575,80 +405,6 @@ class GestureService : LifecycleService() {
                 .notify(NOTIFICATION_ID, buildNotification(text))
         } catch (e: Exception) {
             // notifikasi hanya informasi
-        }
-    }
-
-    // ---------- HP tengkurap = Jangan Ganggu ----------
-
-    /** Menyalakan/mematikan pembaca accelerometer sesuai tombol di layar utama. */
-    private fun syncSilent() {
-        if (prefs.silentEnabled) {
-            if (faceDown != null || silentNoSensor) return
-            val det = FaceDownDetector(this, ::onFaceDown)
-            if (!det.isAvailable) {
-                silentNoSensor = true
-                return
-            }
-            det.start((getSystemService(POWER_SERVICE) as PowerManager).isInteractive)
-            faceDown = det
-        } else if (faceDown != null) {
-            stopSilent()
-        }
-    }
-
-    /** Berhenti membaca accelerometer; Jangan Ganggu yang kita nyalakan ikut dikembalikan. */
-    private fun stopSilent() {
-        faceDown?.stop()
-        faceDown = null
-        if (dndByUs) {
-            try {
-                restoreDnd(getSystemService(NotificationManager::class.java))
-            } catch (e: SecurityException) {
-                // izin dicabut; tidak ada yang bisa dilakukan
-            }
-        }
-    }
-
-    /** true = HP tengkurap (≥ 1 detik), false = sudah kembali normal. Thread utama. */
-    private fun onFaceDown(down: Boolean) {
-        val nm = getSystemService(NotificationManager::class.java)
-        if (!nm.isNotificationPolicyAccessGranted) {
-            refreshDiag()
-            return
-        }
-        try {
-            if (down) {
-                // Jangan Ganggu yang sudah dinyalakan pengguna sendiri dibiarkan, dan tidak kita matikan nanti
-                if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL) {
-                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-                    dndByUs = true
-                }
-            } else {
-                restoreDnd(nm)
-            }
-        } catch (e: SecurityException) {
-            // izin dicabut saat berjalan
-        }
-        refreshDiag()
-    }
-
-    /** Matikan Jangan Ganggu hanya bila kita yang menyalakan dan pengguna belum mengubahnya. */
-    private fun restoreDnd(nm: NotificationManager) {
-        if (!dndByUs) return
-        dndByUs = false
-        if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
-            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        }
-    }
-
-    private fun silentStatus(): String {
-        if (!prefs.silentEnabled) return "silent: nonaktif"
-        return when {
-            silentNoSensor -> "silent: HP tanpa accelerometer"
-            !getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted ->
-                "silent: izin Jangan Ganggu belum diberikan"
-            dndByUs -> "silent: AKTIF (HP tengkurap)"
-            else -> "silent: siap"
         }
     }
 
@@ -677,9 +433,6 @@ class GestureService : LifecycleService() {
         calibInfo = ""
         recognizer = null
         pose = null
-        thumb = null
-        palmHold = null
-        stopSilent()
         camera?.stop()
         camera?.shutdown()
         camera = null

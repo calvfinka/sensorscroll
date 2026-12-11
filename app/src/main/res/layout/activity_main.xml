@@ -1,293 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:background="#101114"
+    android:gravity="center"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/statusText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:gravity="center"
+        android:padding="24dp"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SensorScroll"
-            android:textColor="@color/text"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+    <Button
+        android:id="@+id/mainButton"
+        android:layout_width="220dp"
+        android:layout_height="72dp"
+        android:textSize="20sp" />
 
-        <TextView
-            android:id="@+id/progressText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="18dp"
-            android:textColor="@color/muted"
-            android:textSize="15sp" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="Telapak atau telunjuk naik = video berikutnya\nTelapak atau telunjuk turun = video sebelumnya"
+        android:textColor="#B0B4BA"
+        android:textSize="15sp" />
 
-        <!-- Kartu mulai: tampil setelah kamera + aksesibilitas siap -->
-        <LinearLayout
-            android:id="@+id/startCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_card_active"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:visibility="gone">
+    <Button
+        android:id="@+id/helpButton"
+        style="?android:attr/buttonBarButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tombolnya abu-abu?" />
 
-            <TextView
-                android:id="@+id/statusText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.15"
-                android:textColor="@color/text"
-                android:textSize="16sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mainButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="14dp"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Gestur yang dipakai"
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <RadioGroup
-                android:id="@+id/modeGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <RadioButton
-                    android:id="@+id/modeBoth"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Telunjuk + ayun telapak"
-                    android:textColor="@color/text" />
-
-                <RadioButton
-                    android:id="@+id/modeFinger"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Telunjuk saja (lebih sedikit salah trigger)"
-                    android:textColor="@color/text" />
-
-                <RadioButton
-                    android:id="@+id/modePalm"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Ayun telapak saja"
-                    android:textColor="@color/text" />
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Naik = video berikutnya · Turun = video sebelumnya"
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Kepekaan gestur"
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <RadioGroup
-                android:id="@+id/sensGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/sensLow"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:text="Rendah"
-                    android:textColor="@color/text" />
-
-                <RadioButton
-                    android:id="@+id/sensMid"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:text="Sedang"
-                    android:textColor="@color/text" />
-
-                <RadioButton
-                    android:id="@+id/sensHigh"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:text="Tinggi"
-                    android:textColor="@color/text" />
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Sering terpicu sendiri? Pilih Rendah. Susah terbaca? Pilih Tinggi. Berlaku saat Mulai berikutnya."
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/likeSwitch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="56dp"
-                android:text="Like dengan jempol 👍"
-                android:textColor="@color/text"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.15"
-                android:text="Tunjukkan jempol ke atas (jari lain menekuk) selama 1 detik. TikTok / Reels: double tap tengah layar. YouTube Shorts: ketuk tombol Like. HP bergetar dua kali kalau Like terkirim."
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:background="@color/divider" />
-
-            <!-- Pintasan: Home dengan telapak -->
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/homeSwitch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="Telapak ditahan = Home ✋"
-                android:textColor="@color/text"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.15"
-                android:text="Tunjukkan telapak terbuka (5 jari) dan tahan diam 1,5 detik. HP kembali ke layar Home dan bergetar dua kali. Ada jeda 2 detik sebelum bisa dipakai lagi."
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:background="@color/divider" />
-
-            <!-- Pintasan: Jangan Ganggu saat HP tengkurap -->
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/silentSwitch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="HP tengkurap = Jangan Ganggu 🔕"
-                android:textColor="@color/text"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.15"
-                android:text="Balik HP tengkurap (layar ke bawah, rebah) selama 1 detik: Jangan Ganggu menyala. Balik lagi ke posisi normal: Jangan Ganggu mati."
-                android:textColor="@color/muted"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/silentPermHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="?attr/selectableItemBackground"
-                android:lineSpacingMultiplier="1.15"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="⚠ Izin Jangan Ganggu belum diberikan. Ketuk di sini untuk memberikannya."
-                android:textColor="@color/warn"
-                android:textSize="14sp"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <include
-            android:id="@+id/step1"
-            layout="@layout/item_step" />
-
-        <include
-            android:id="@+id/step2"
-            layout="@layout/item_step" />
-
-        <!-- Bantuan "setelan terbatas": muncul otomatis kalau aksesibilitas belum nyala setelah dicoba -->
-        <LinearLayout
-            android:id="@+id/restrictedHelp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Tombol abu-abu / muncul “Setelan terbatas”?"
-                android:textColor="@color/warn"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingMultiplier="1.15"
-                android:text="Itu perlindungan Android untuk aplikasi di luar Play Store. Aman dibuka, 3 langkah:\n\n1. Ketuk tombol di bawah (Info aplikasi)\n2. Ketuk ⋮ di kanan atas → Izinkan setelan terbatas\n3. Kembali ke sini, ketuk lagi “Buka setelan aksesibilitas”"
-                android:textColor="@color/muted"
-                android:textSize="15sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/restrictedButton"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="Buka Info aplikasi"
-                android:textSize="16sp" />
-        </LinearLayout>
-
-        <include
-            android:id="@+id/step3"
-            layout="@layout/item_step" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/installHelpButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="Bantuan pasang / pembaruan (Play Protect)"
-            android:textColor="@color/muted"
-            android:textSize="14sp" />
-    </LinearLayout>
-</ScrollView>
+</LinearLayout>

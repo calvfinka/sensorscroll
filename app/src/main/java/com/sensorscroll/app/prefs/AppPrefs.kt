@@ -34,87 +34,15 @@ class AppPrefs(context: Context) {
 
     val hasCalibration: Boolean get() = handSize > 0f
 
-    /** Mode gestur: 0 = telunjuk + telapak, 1 = telunjuk saja, 2 = telapak saja. */
-    var gestureMode: Int
-        get() = sp.getInt(KEY_MODE, MODE_BOTH)
-        set(value) {
-            sp.edit().putInt(KEY_MODE, value).apply()
-        }
-
-    /** True setelah pengguna dikirim ke setelan Aksesibilitas dan layanan belum tersambung. */
-    var awaitingAccessibility: Boolean
-        get() = sp.getBoolean(KEY_AWAITING_A11Y, false)
-        set(value) {
-            sp.edit().putBoolean(KEY_AWAITING_A11Y, value).apply()
-        }
-
-    /** Fitur Like (jempol 1 detik). Dibaca langsung oleh layanan, jadi berlaku seketika. */
-    var likeEnabled: Boolean
-        get() = sp.getBoolean(KEY_LIKE_ENABLED, true)
-        set(value) {
-            sp.edit().putBoolean(KEY_LIKE_ENABLED, value).apply()
-        }
-
-    /** Telapak ditahan 1,5 detik = Home. Dibaca langsung oleh layanan, jadi berlaku seketika. */
-    var homeEnabled: Boolean
-        get() = sp.getBoolean(KEY_HOME_ENABLED, true)
-        set(value) {
-            sp.edit().putBoolean(KEY_HOME_ENABLED, value).apply()
-        }
-
-    /** HP tengkurap = Jangan Ganggu. Layanan memeriksanya tiap ±1,5 detik. */
-    var silentEnabled: Boolean
-        get() = sp.getBoolean(KEY_SILENT_ENABLED, true)
-        set(value) {
-            sp.edit().putBoolean(KEY_SILENT_ENABLED, value).apply()
-        }
-
-    /** True setelah izin Jangan Ganggu pernah ditawarkan otomatis (hanya sekali). */
-    var dndAsked: Boolean
-        get() = sp.getBoolean(KEY_DND_ASKED, false)
-        set(value) {
-            sp.edit().putBoolean(KEY_DND_ASKED, value).apply()
-        }
-
-    /** Kepekaan gestur: 0 = rendah, 1 = sedang (bawaan), 2 = tinggi. Berlaku saat Mulai berikutnya. */
-    var sensitivity: Int
-        get() = sp.getInt(KEY_SENSITIVITY, SENS_MID)
-        set(value) {
-            sp.edit().putInt(KEY_SENSITIVITY, value).apply()
-        }
-
-    /** True setelah onboarding v0.5.3 selesai atau dilewati. Onboarding hanya muncul sekali. */
-    var onboardingDone: Boolean
-        get() = sp.getBoolean(KEY_ONBOARDING_DONE, false)
-        set(value) {
-            sp.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
-        }
-
     fun saveCalibration(size: Float) {
         handSize = size
         calibratedAt = System.currentTimeMillis()
     }
 
-    companion object {
-        const val MODE_BOTH = 0
-        const val MODE_FINGER = 1
-        const val MODE_PALM = 2
-
-        const val SENS_LOW = 0
-        const val SENS_MID = 1
-        const val SENS_HIGH = 2
-
-        private const val KEY_LIKE_ENABLED = "like_enabled"
-        private const val KEY_HOME_ENABLED = "home_enabled"
-        private const val KEY_SILENT_ENABLED = "silent_enabled"
-        private const val KEY_SENSITIVITY = "sensitivity"
-        private const val KEY_ONBOARDING_DONE = "onboarding_done"
-        private const val KEY_DND_ASKED = "dnd_asked"
-        private const val KEY_MODE = "gesture_mode"
-        private const val KEY_AWAITING_A11Y = "awaiting_a11y"
-        private const val FILE = "sensorscroll_prefs"
-        private const val KEY_HAND_SIZE = "hand_size"
-        private const val KEY_CALIBRATED_AT = "calibrated_at"
-        private const val KEY_AUTO_CALIBRATE = "auto_calibrate"
+    private companion object {
+        const val FILE = "sensorscroll_prefs"
+        const val KEY_HAND_SIZE = "hand_size"
+        const val KEY_CALIBRATED_AT = "calibrated_at"
+        const val KEY_AUTO_CALIBRATE = "auto_calibrate"
     }
 }

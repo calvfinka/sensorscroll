@@ -28,11 +28,6 @@ class HandDetector(
     @Volatile
     private var landmarker: HandLandmarker? = null
 
-    private val light = LightNormalizer()
-
-    /** Kecerahan rata-rata gambar kamera, 0..255 (untuk menyesuaikan ambang gestur). */
-    val lightLevel: Float get() = light.meanLuma
-
     /** Memuat model. Melempar exception jika model tidak ditemukan atau gagal dimuat. */
     fun start() {
         val baseOptions = BaseOptions.builder()
@@ -44,7 +39,7 @@ class HandDetector(
             .setNumHands(1)
             .setMinHandDetectionConfidence(minConfidence)
             .setMinHandPresenceConfidence(minConfidence)
-            .setMinTrackingConfidence((minConfidence - 0.1f).coerceAtLeast(0.3f))
+            .setMinTrackingConfidence(minConfidence)
             .setRunningMode(RunningMode.LIVE_STREAM)
             .setResultListener { result, _ -> onResult(result) }
             .setErrorListener { error -> onError(error.message ?: "kesalahan tidak dikenal") }
@@ -64,16 +59,10 @@ class HandDetector(
         val frameTimeMs = SystemClock.uptimeMillis()
         val rotationDegrees = imageProxy.imageInfo.rotationDegrees.toFloat()
 
-        val raw: Bitmap = try {
+        val bitmap: Bitmap = try {
             imageProxy.toBitmap()
         } finally {
             imageProxy.close()
-        }
-        // Samakan kecerahan (gelap/silau) sebelum deteksi; bila gagal pakai gambar asli
-        val bitmap: Bitmap = try {
-            light.process(raw)
-        } catch (e: RuntimeException) {
-            raw
         }
 
         // Rotasi diserahkan ke MediaPipe (tanpa menyalin bitmap kedua kali)
